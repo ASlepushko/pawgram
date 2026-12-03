@@ -4784,7 +4784,16 @@ public class LocaleController {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        boolean appBrand = stringRes == R.string.AppName || stringRes == R.string.AppNameBeta
+                || stringRes == R.string.Page1Title || stringRes == R.string.TelegramVersion
+                || stringRes == R.string.Page2Message || stringRes == R.string.Page3Message
+                || stringRes == R.string.Page4Message || stringRes == R.string.Page5Message
+                || stringRes == R.string.Page6Message
+                || stringRes == R.string.NotificationHiddenName || stringRes == R.string.NotificationHiddenChatName
+                || "AppName".equals(key) || "AppNameBeta".equals(key)
+                || "Page1Title".equals(key) || "TelegramVersion".equals(key)
+                || "NotificationHiddenName".equals(key) || "NotificationHiddenChatName".equals(key);
+        if (BuildVars.USE_CLOUD_STRINGS && !appBrand) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;

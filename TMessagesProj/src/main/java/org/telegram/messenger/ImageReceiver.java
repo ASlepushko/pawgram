@@ -332,6 +332,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private final RectF roundRect = new RectF();
     private final Matrix shaderMatrix = new Matrix();
     private final Path roundPath = new Path();
+    private Path avatarSquircle;
+    private Matrix avatarSquircleMatrix;
     private static final float[] radii = new float[8];
     private float overrideAlpha = 1.0f;
     private int isPressed;
@@ -1072,6 +1074,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             return;
         }
         int[] r = getRoundRadius(true);
+        if (drawable instanceof AvatarDrawable) {
+            ((AvatarDrawable) drawable).setSquircleBackground(avatarSquircle != null);
+        }
         if (drawable instanceof ClipRoundedDrawable) {
             ((ClipRoundedDrawable) drawable).setRadii(r[0], r[1], r[2], r[3]);
         } else if ((hasRoundRadius() || gradientShader != null) && (drawable instanceof BitmapDrawable || drawable instanceof AvatarDrawable)) {
@@ -1876,7 +1881,34 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public boolean draw(Canvas canvas) {
-        return draw(canvas, null);
+        if (avatarSquircle == null) {
+            return draw(canvas, null);
+        }
+        avatarSquircleMatrix.setScale(imageW / 32f, imageH / 32f);
+        avatarSquircleMatrix.postTranslate(imageX, imageY);
+        AvatarSquircleOutline.PATH.transform(avatarSquircleMatrix, avatarSquircle);
+        int save = canvas.save();
+        try {
+            canvas.clipPath(avatarSquircle);
+            return draw(canvas, null);
+        } finally {
+            canvas.restoreToCount(save);
+        }
+    }
+
+    private static final class AvatarSquircleOutline {
+        static final Path PATH = androidx.core.graphics.PathParser.createPathFromPathData(
+                "M0 16 C0 8.4575 0 4.6863 2.3431 2.3431"
+                + " C4.6863 0 8.4575 0 16 0 C23.5425 0 27.3137 0 29.6569 2.3431"
+                + " C32 4.6863 32 8.4575 32 16 C32 23.5425 32 27.3137 29.6569 29.6569"
+                + " C27.3137 32 23.5425 32 16 32 C8.4575 32 4.6863 32 2.3431 29.6569"
+                + " C0 27.3137 0 23.5425 0 16 Z");
+    }
+
+    public void setAvatarSquircle() {
+        avatarSquircle = new Path();
+        avatarSquircleMatrix = new Matrix();
+        setRoundRadius(0);
     }
 
     public boolean draw(Canvas canvas, BackgroundThreadDrawHolder backgroundThreadDrawHolder) {
@@ -2545,16 +2577,17 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
     public void setRoundRadius(int[] value) {
         boolean changed = false;
-        int firstValue = value[0];
+        int firstValue = avatarSquircle == null ? value[0] : 0;
         isRoundRect = true;
         for (int a = 0; a < roundRadius.length; a++) {
-            if (roundRadius[a] != value[a]) {
+            int radius = avatarSquircle == null ? value[a] : 0;
+            if (roundRadius[a] != radius) {
                 changed = true;
             }
-            if (firstValue != value[a]) {
+            if (firstValue != radius) {
                 isRoundRect = false;
             }
-            roundRadius[a] = value[a];
+            roundRadius[a] = radius;
         }
         if (changed) {
             if (currentImageDrawable != null && imageShader == null) {

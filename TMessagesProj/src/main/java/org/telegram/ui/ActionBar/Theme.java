@@ -3672,9 +3672,9 @@ public class Theme {
         ThemeInfo themeInfo = new ThemeInfo();
         themeInfo.name = "Blue";
         themeInfo.assetName = "bluebubbles.attheme";
-        themeInfo.previewBackgroundColor = 0xff95beec;
+        themeInfo.previewBackgroundColor = 0xfff3f4f8;
         themeInfo.previewInColor = 0xffffffff;
-        themeInfo.previewOutColor = 0xffd0e6ff;
+        themeInfo.previewOutColor = 0xffb81f62;
         themeInfo.firstAccentIsDefault = true;
         themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;
         themeInfo.sortIndex = 1;
@@ -3698,9 +3698,9 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Dark Blue";
         themeInfo.assetName = "darkblue.attheme";
-        themeInfo.previewBackgroundColor = 0xff5f6e82;
-        themeInfo.previewInColor = 0xff76869c;
-        themeInfo.previewOutColor = 0xff82a8e3;
+        themeInfo.previewBackgroundColor = 0xff121318;
+        themeInfo.previewInColor = 0xff25262d;
+        themeInfo.previewOutColor = 0xfff72585;
         themeInfo.sortIndex = 3;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF927BD4,                    0xFF698AFB,                    0xFF23A7F0,                    0xFF7B71D1,                    0xFF69B955,                    0xFF2990EA,                    0xFF7082E9,                    0xFF66BAED,                    0xff3685fa,                    0xff46c8ed,                    0xff64AC5F,                    0xffeb7cb1,                    0xffee902a,                    0xffa281f0,                    0xffd34324,                    0xffeebd34,                    0xff7f8fab,                    0xff3581e3 },
@@ -5865,7 +5865,14 @@ public class Theme {
         final SparseIntArray colors = currentColorsNoAccent.clone();
         boolean gradientIcons = true;
         ThemeAccent accent = currentTheme.getAccent(false);
-        if (accent != null) {
+        boolean pulseDefaultAccent =
+                ("bluebubbles.attheme".equals(currentTheme.assetName) && currentTheme.currentAccentId == DEFALT_THEME_ACCENT_ID)
+                || (currentTheme.currentAccentId == 0
+                    && ("darkblue.attheme".equals(currentTheme.assetName)
+                        || "night.attheme".equals(currentTheme.assetName)
+                        || "day.attheme".equals(currentTheme.assetName)
+                        || "arctic.attheme".equals(currentTheme.assetName)));
+        if (accent != null && !pulseDefaultAccent) {
             gradientIcons = accent.fillAccentColors(currentColorsNoAccent, colors);
         }
         applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
@@ -6986,7 +6993,8 @@ public class Theme {
             size = 0;
             FileLog.e(e);
         }
-        if (!file.exists() || size != 0 && file.length() != size) {
+        File apk = new File(ApplicationLoader.applicationContext.getApplicationInfo().sourceDir);
+        if (!file.exists() || (size != 0 && (file.length() != size || file.lastModified() < apk.lastModified()))) {
             try (InputStream in = ApplicationLoader.applicationContext.getAssets().open(assetName)) {
                 AndroidUtilities.copyFile(in, file);
             } catch (Exception e) {
@@ -8787,7 +8795,7 @@ public class Theme {
             } else {
                 useDefault = currentTheme.isDefaultMainAccent();
             }
-            if (useDefault) {
+            if (useDefault && currentColors.indexOfKey(key) < 0) {
                 if (key == key_chat_serviceBackground) {
                     return serviceMessageColor;
                 } else if (key == key_chat_serviceBackgroundSelected) {
