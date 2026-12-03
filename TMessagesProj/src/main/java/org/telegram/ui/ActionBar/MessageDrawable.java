@@ -135,11 +135,7 @@ public class MessageDrawable extends Drawable {
     }
 
     private int getCompactOutColor() {
-        int color = getColor(Theme.key_chat_compact_outBackground);
-        if (isSelected) {
-            color = ColorUtils.setAlphaComponent(color, Math.min(0xFF, Color.alpha(color) * 2));
-        }
-        return ColorUtils.compositeColors(color, getColor(Theme.key_chat_compact_background));
+        return getColor(isSelected ? Theme.key_chat_outBubbleSelected : Theme.key_chat_outBubble);
     }
 
     public boolean hasGradient() {
@@ -179,16 +175,13 @@ public class MessageDrawable extends Drawable {
     }
 
     protected int getColor(int key) {
-        if (currentType == TYPE_PREVIEW) {
-            return Theme.getColor(key);
-        }
-        if (resourcesProvider != null) {
-            return resourcesProvider.getColor(key);
-        }
-        return Theme.getColor(key);
+        return Theme.getColor(key, currentType == TYPE_PREVIEW ? null : resourcesProvider);
     }
 
     protected int getCurrentColor(int key) {
+        if (Theme.isPawgramBubbleGradient(key)) {
+            return 0;
+        }
         if (currentType == TYPE_PREVIEW) {
             return Theme.getColor(key);
         }

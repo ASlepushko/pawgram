@@ -8727,6 +8727,9 @@ public class Theme {
     }
 
     public static int getColor(int key, ResourcesProvider provider) {
+        if (isPawgramBubbleGradient(key)) {
+            return 0;
+        }
         if (provider != null) {
             final int pawgramColor = getPawgramColor(key, provider.isDark());
             if (pawgramColor != 0) {
@@ -8744,7 +8747,12 @@ public class Theme {
     }
 
     public static int getCurrentColor(int key) {
-        return currentColors.get(key);
+        return isPawgramBubbleGradient(key) ? 0 : currentColors.get(key);
+    }
+
+    static boolean isPawgramBubbleGradient(int key) {
+        return key == key_chat_outBubbleGradient1 || key == key_chat_outBubbleGradient2
+                || key == key_chat_outBubbleGradient3 || key == key_chat_outBubbleGradientAnimated;
     }
 
     public static int getColor(int key) {
@@ -8756,6 +8764,9 @@ public class Theme {
     }
 
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
+        if (isPawgramBubbleGradient(key)) {
+            return 0;
+        }
         if (SharedConfig.compactMode) {
             final int pawgramColor = getPawgramColor(key, currentTheme != null && currentTheme.isDark());
             if (pawgramColor != 0) {
@@ -8807,12 +8818,26 @@ public class Theme {
                 || key == key_chat_outFileProgressSelected) {
             return 0xffe6c8f5;
         }
+        if (key == key_chat_inBubble) {
+            return dark ? 0xff25262d : 0xffe5e6eb;
+        }
+        if (key == key_chat_inBubbleSelected) {
+            return dark ? 0xff353341 : 0xffd8d8e1;
+        }
+        if (key == key_chat_outBubble) {
+            return dark ? 0xff4a206a : 0xffd5c3e6;
+        }
+        if (key == key_chat_outBubbleSelected) {
+            return dark ? 0xff552b73 : 0xffc9b4df;
+        }
+        if (key == key_chat_messageTextIn || key == key_chat_messageTextOut) {
+            return dark ? 0xfff0f1f3 : 0xff2d2f36;
+        }
         if (dark) {
-            if (key == key_chat_inBubble || key == key_chat_inFileBackground
-                    || key == key_glass_targetMainTabs || key == key_glass_targetMainTopPanel) {
+            if (key == key_chat_inFileBackground || key == key_glass_targetMainTabs || key == key_glass_targetMainTopPanel) {
                 return 0xff25262d;
             }
-            if (key == key_chat_inBubbleSelected || key == key_chat_inFileBackgroundSelected) {
+            if (key == key_chat_inFileBackgroundSelected) {
                 return 0xff353341;
             }
         }
