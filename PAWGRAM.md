@@ -1,6 +1,6 @@
 # Pawgram Android fork
 
-The standalone build targets arm64 Android devices and uses the Android package `dev.pawgram.telegram`. The built-in themes and chat wallpapers use Telegram's defaults. The launcher uses the Pawgram paw icon.
+The standalone build targets arm64 Android devices and uses the Android package `dev.pawgram.telegram`. The built-in themes and chat wallpapers use Telegram's defaults. The launcher uses the Pawgram cat icon.
 
 Build with Android SDK 36, NDK 27.2.12479018, NDK 28.2.13676358 (Media3), and CMake 3.22.1. Initialize the repository submodules first. From this checkout:
 
