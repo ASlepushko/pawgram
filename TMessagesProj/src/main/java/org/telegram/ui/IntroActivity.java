@@ -22,8 +22,6 @@ import android.database.DataSetObserver;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
@@ -74,6 +72,7 @@ import org.telegram.tgnet.Vector;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeColors;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeColors;
 import org.telegram.ui.ActionBar.ThemeDescription;
@@ -664,10 +663,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         private final GenericProvider<Void, Bitmap> telegramBackdropProvider = v -> {
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             int size = dp(ICON_HEIGHT_DP);
-            paint.setShader(new LinearGradient(0, 0, size, size,
-                    Theme.getColor(Theme.key_featuredStickers_addButton),
-                    Theme.getColor(Theme.key_featuredStickers_addButton2),
-                    Shader.TileMode.CLAMP));
+            paint.setColor(ThemeColors.TELEGRAM_COLOR);
             Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
@@ -678,7 +674,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             int size = dp(ICON_HEIGHT_DP);
             Bitmap bm = Bitmap.createBitmap(dp(ICON_WIDTH_DP), size, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
-            c.drawColor(getWelcomeBackgroundColor());
+            c.drawColor(Theme.getColor(Theme.key_windowBackgroundWhite));
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
             c.drawCircle(bm.getWidth() / 2f, bm.getHeight() / 2f, size / 2f, paint);
@@ -803,7 +799,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(R.drawable.intro_knot_up, 14);
             loadTexture(R.drawable.intro_powerful_infinity_white, 15);
             loadTexture(R.drawable.intro_powerful_infinity, 16);
-            loadTexture(R.drawable.intro_powerful_mask, 17, getWelcomeBackgroundColor());
+            loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite));
             loadTexture(R.drawable.intro_powerful_star, 18);
             loadTexture(R.drawable.intro_private_door, 19);
             loadTexture(R.drawable.intro_private_screw, 20);
@@ -956,32 +952,26 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 Theme.key_featuredStickers_buttonText, Theme.key_windowBackgroundWhiteBlackText);
     }
 
-    private int getWelcomeBackgroundColor() {
-        int surface = Theme.getColor(Theme.key_windowBackgroundWhite);
-        int accent = Theme.getColor(Theme.key_featuredStickers_addButton2);
-        return androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.045f);
-    }
-
     private void updateColors(boolean fromTheme) {
         startMessagingButtonBackground.setColors(new int[]{getThemedColor(Theme.key_featuredStickers_addButton), getThemedColor(Theme.key_featuredStickers_addButton2)});
-        fragmentView.setBackgroundColor(getWelcomeBackgroundColor());
+        fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
         switchLanguageTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
         startMessagingButton.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
         startMessagingButton.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(24), Color.TRANSPARENT, Theme.getColor(Theme.key_featuredStickers_addButtonPressed)));
         darkThemeDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_addButton), PorterDuff.Mode.SRC_IN));
         bottomPages.invalidate();
-        glTexturesColor = getWelcomeBackgroundColor();
+        glTexturesColor = Theme.getColor(Theme.key_windowBackgroundWhite);
         if (fromTheme) {
             if (eglThread != null) {
                 eglThread.postRunnable(()->{
-                    eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, getWelcomeBackgroundColor());
+                    eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite));
                     eglThread.updatePowerfulTextures();
 
                     eglThread.loadTexture(eglThread.telegramBackdropProvider, 22);
                     eglThread.loadTexture(eglThread.telegramMaskProvider, 23);
                     eglThread.updateTelegramTextures();
 
-                    Intro.setBackgroundColor(getWelcomeBackgroundColor());
+                    Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
                 });
             }
             for (int i = 0; i < viewPager.getChildCount(); i++) {
@@ -991,7 +981,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 TextView messageTextView = ch.findViewWithTag(pagerMessageTag);
                 messageTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
             }
-        } else Intro.setBackgroundColor(getWelcomeBackgroundColor());
+        } else Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
     }
 
     private int glTexturesColor;
@@ -1018,7 +1008,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 lastButtonColor2 = buttonColor2;
                 startMessagingButtonBackground.setColors(new int[]{buttonColor1, buttonColor2});
             }
-            fragmentView.setBackgroundColor(getWelcomeBackgroundColor());
+            fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
             if (switchLanguageTextView != null) {
                 switchLanguageTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
             }
@@ -1047,7 +1037,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                     }
                 }
             }
-            if (eglThread != null && glTexturesColor != getWelcomeBackgroundColor()) {
+            if (eglThread != null && glTexturesColor != Theme.getColor(Theme.key_windowBackgroundWhite)) {
                 // textures are heavy: reload once the theme animation settled
                 AndroidUtilities.cancelRunOnUIThread(reloadGlTexturesRunnable);
                 AndroidUtilities.runOnUIThread(reloadGlTexturesRunnable, 100);
@@ -1059,7 +1049,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
     private void reloadGlTextures() {
         try {
-            final int color = getWelcomeBackgroundColor();
+            final int color = Theme.getColor(Theme.key_windowBackgroundWhite);
             final EGLThread eglThread = this.eglThread;
             if (eglThread == null || fragmentView == null || glTexturesColor == color) {
                 return;
