@@ -40,7 +40,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
@@ -96,58 +95,45 @@ import me.vkryl.android.animator.FactorAnimator;
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
 
     public static final int TABS_COUNT = 4;
-    /**
-     * The first two pages follow the news_feed app config: News, Chats when it lets this user have News; Chats, Contacts
-     * when it doesn't. The app starts at Chats either way ({@link #getStartPosition}).
-     */
+    private static final int POSITION_CHATS = 0;
+    private static final int POSITION_CALLS_OR_SETTINGS = 1;
+    private static final int POSITION_PROFILE = 2;
+    private static final int POSITION_NEWS = 3;
+
     private int positionChats() {
-        return newsTabShown ? 1 : 0;
+        return POSITION_CHATS;
     }
-    private int positionNewsOrContacts() {
-        return newsTabShown ? 0 : 1;
-    }
-    /** Settings, or Calls when the user asked for that tab; with News there is no Calls tab. */
-    private static final int POSITION_CALLS_OR_SETTINGS = 2;
-    private static final int POSITION_PROFILE = 3;
 
     private static final int INDEX_CHATS = 0;
     private static final int INDEX_NEWS = 1;
-    private static final int INDEX_CONTACTS = 2;
-    private static final int INDEX_SETTINGS = 3;
-    private static final int INDEX_CALLS = 4;
-    private static final int INDEX_PROFILE = 5;
-
-    /** The tabs left to right: News before Chats, Contacts after it (only one of the two is shown). */
-    private static final int[] TABS_ORDER = {INDEX_NEWS, INDEX_CHATS, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+    private static final int INDEX_SETTINGS = 2;
+    private static final int INDEX_CALLS = 3;
+    private static final int INDEX_PROFILE = 4;
+    private static final int[] TABS_ORDER = {INDEX_CHATS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE, INDEX_NEWS};
 
     private int indexToPosition(int index) {
         switch (index) {
-            case INDEX_CHATS: return positionChats();
-            case INDEX_NEWS:
-            case INDEX_CONTACTS: return positionNewsOrContacts();
+            case INDEX_CHATS: return POSITION_CHATS;
+            case INDEX_NEWS: return POSITION_NEWS;
             case INDEX_SETTINGS:
             case INDEX_CALLS: return POSITION_CALLS_OR_SETTINGS;
             default: return POSITION_PROFILE;
         }
     }
 
-    /**
-     * What the first two pages and the page at {@link #POSITION_CALLS_OR_SETTINGS} are now. Known from the constructor on:
-     * {@link #prepareDialogsActivity} places Chats before the fragment is created.
-     */
-    private static final String HIDE_NEWS_TAB = "pawgram_hide_news_tab";
+    private static final String SHOW_NEWS_TAB = "pawgram_show_news_tab";
 
-    public static boolean isNewsTabHidden() {
-        return MessagesController.getGlobalMainSettings().getBoolean(HIDE_NEWS_TAB, false);
+    public static boolean isNewsTabEnabled() {
+        return MessagesController.getGlobalMainSettings().getBoolean(SHOW_NEWS_TAB, false);
     }
 
-    public static void setNewsTabHidden(boolean hidden) {
-        MessagesController.getGlobalMainSettings().edit().putBoolean(HIDE_NEWS_TAB, hidden).apply();
+    public static void setNewsTabEnabled(boolean enabled) {
+        MessagesController.getGlobalMainSettings().edit().putBoolean(SHOW_NEWS_TAB, enabled).apply();
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.newsTabVisibilityChanged);
     }
 
     private boolean newsTabShown, callsTabShown;
-    /** A News change came while the pager moved: it is applied at the scroll's end. */
+    /** Defer tab removal while the pager is moving. */
     private boolean optionalTabsPending;
     /** Pages of a kind that is no longer theirs: each is dropped once the pager rests on another page, see {@link #checkReplacedFragments}. */
     private final boolean[] replaceFragmentAtPosition = new boolean[TABS_COUNT];
@@ -178,7 +164,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3SourceColor = new GlassSourceColor();
 
         // the pages are made by these two, and checkOptionalTabs() keeps them, the tabs and the pages together
-        newsTabShown = getMessagesController().newsFeedAllowed() && !isNewsTabHidden();
+        newsTabShown = isNewsTabEnabled() && getMessagesController().newsFeedAllowed();
         callsTabShown = getMessagesController().callsTabShown();
 
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
@@ -339,31 +325,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public void onResume() {
         super.onResume();
         blur3_updateColors();
-        checkContactsTabBadge();
         checkUnreadCount(true);
         checkOptionalTabs();
         checkReplacedFragments(false);
 
         showAccountChangeHint();
-    }
-
-    private void checkContactsTabBadge() {
-        if (tabsView == null || tabs[INDEX_CONTACTS] == null) {
-            return;
-        }
-        if (newsTabShown) {
-            tabs[INDEX_CONTACTS].setCounter(null, true, false);
-            return;
-        }
-        final boolean hasPermission = ContactsController.hasContactsPermission();
-        if (hasPermission) {
-            MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts2", true).apply();
-        }
-        if (UserConfig.getInstance(currentAccount).syncContacts && !hasPermission && MessagesController.getGlobalNotificationsSettings().getBoolean("askAboutContacts2", true)) {
-            tabs[INDEX_CONTACTS].setCounter("!", true, true);
-        } else {
-            tabs[INDEX_CONTACTS].setCounter(null, true, true);
-        }
     }
 
     @Override
@@ -387,18 +353,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs = new GlassTabView[INDEX_PROFILE + 1];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_NEWS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
-        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
-        tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
 
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
-        tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
 
@@ -406,11 +369,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             final GlassTabView view = tabs[index];
 
             tabs[index].setOnClickListener(v -> {
-                if (viewPager.isManualScrolling() || viewPager.isTouch()) {
+                if ((index == INDEX_NEWS && !newsTabShown) || viewPager.isManualScrolling() || viewPager.isTouch()) {
                     return;
                 }
 
-                final int position = indexToPosition(index); // News moves Chats: the position is the one now
+                final int position = indexToPosition(index);
 
                 if (viewPager.getCurrentPosition() == position) {
                     final BaseFragment fragment = getCurrentVisibleFragment();
@@ -488,27 +451,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else {
             tabs[INDEX_CHATS].setCounter(null, false, animated);
         }
-    }
-
-    public boolean openContactsSelector(View anchor) {
-        if (getContext() == null || getParentActivity() == null) return false;
-        final ItemOptions o = ItemOptions.makeOptions(this, anchor);
-        o.add(R.drawable.msg_contact_add, getString(R.string.NewContact), () -> {
-            new NewContactBottomSheet(this, getContext()).show();
-        });
-        o.add(R.drawable.msg_calls, getString(R.string.VoipChatRecentCalls), () -> {
-            Bundle args = new Bundle();
-            args.putBoolean("needFinishFragment", false);
-            presentFragment(new CallLogActivity(args));
-        });
-        o.setBlur(true);
-        o.translate(0, -dp(4));
-        o.setGravity(Gravity.LEFT);
-        final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
-        bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
-        o.setScrimViewBackground(bg);
-        o.show();
-        return true;
     }
 
     public boolean openCallsSelector(View anchor) {
@@ -814,7 +756,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
         }
         if (optionalTabsPending) {
-            // the pager is still ending its scroll: the pages swap after that
+            // the pager is still ending its scroll: apply visibility after that
             optionalTabsPending = false;
             AndroidUtilities.runOnUIThread(this::checkOptionalTabs);
         }
@@ -840,7 +782,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected int getFragmentsCount() {
-        return TABS_COUNT;
+        return newsTabShown ? TABS_COUNT : TABS_COUNT - 1;
     }
 
     @Override
@@ -879,15 +821,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected BaseFragment createBaseFragmentAt(int position) {
-        if (position == positionNewsOrContacts()) {
-            if (newsTabShown) {
-                return new NewsActivity();
-            }
-            Bundle args = new Bundle();
-            args.putBoolean("needPhonebook", true);
-            args.putBoolean("needFinishFragment", false);
-            args.putBoolean("hasMainTabs", true);
-            return new ContactsActivity(args);
+        if (position == POSITION_NEWS && newsTabShown) {
+            return new NewsActivity();
         } else if (position == POSITION_CALLS_OR_SETTINGS) {
             if (callsTabShown) {
                 Bundle args = new Bundle();
@@ -1083,46 +1018,37 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabs != null && tabs[INDEX_PROFILE] != null) {
                 tabs[INDEX_PROFILE].updateUserAvatar(currentAccount);
             }
-        } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
-            checkContactsTabBadge();
         } else if (id == NotificationCenter.appConfigUpdated || id == NotificationCenter.currentUserPremiumStatusChanged || id == NotificationCenter.callTabsVisibleToggled || id == NotificationCenter.newsTabVisibilityChanged) {
             checkOptionalTabs(); // news_feed changed (or Premium, for "premium"), or the user's Calls tab
         }
     }
 
-    /** News or Contacts, Calls or Settings: the tabs and their pages follow the news_feed app config and the user's Calls tab setting. */
     private void checkOptionalTabs() {
-        final boolean news = getMessagesController().newsFeedAllowed() && !isNewsTabHidden();
+        final boolean news = isNewsTabEnabled() && getMessagesController().newsFeedAllowed();
         final boolean calls = getMessagesController().callsTabShown();
         final boolean newsChanged = news != newsTabShown, callsChanged = calls != callsTabShown;
-        if (!newsChanged && !callsChanged) {
+        if (destroyed || (!newsChanged && !callsChanged)) {
             return;
         }
-        if (destroyed) {
-            return; // a deferred check after the tabs were closed
-        }
-        if (newsChanged && fragmentView != null && viewPager != null && (viewPager.isTouch() || viewPager.isManualScrolling())) {
-            // News moves Chats between the first and the second page: the pages swap only while the pager rests. A second
-            // page left from a drag the pager refused doesn't hold it up: setPosition() removes it.
+        if (newsChanged && viewPager != null && (viewPager.isTouch() || viewPager.isManualScrolling())) {
             optionalTabsPending = true;
             return;
         }
+        if (newsChanged && !news && viewPager != null) {
+            final int current = viewPager.getCurrentPosition();
+            viewPager.setPosition(current == POSITION_NEWS ? POSITION_CHATS : current);
+        }
         newsTabShown = news;
         callsTabShown = calls;
-        if (newsChanged) {
-            // Chats and the page that was News or Contacts change places, each with its fragment (Chats keeps its state
-            // and stays on screen if it was); then that page, of the wrong kind now, is replaced as Calls or Settings is.
-            swapFragmentPositions(0, 1);
-            final boolean replaceFirst = replaceFragmentAtPosition[0];
-            replaceFragmentAtPosition[0] = replaceFragmentAtPosition[1];
-            replaceFragmentAtPosition[1] = replaceFirst;
-            replaceFragmentAtPosition[positionNewsOrContacts()] = true;
+        if (newsChanged && !news) {
+            dropFragmentAtPosition(POSITION_NEWS);
         }
-        if (callsChanged) replaceFragmentAtPosition[POSITION_CALLS_OR_SETTINGS] = true;
+        if (callsChanged) {
+            replaceFragmentAtPosition[POSITION_CALLS_OR_SETTINGS] = true;
+        }
         if (fragmentView != null && tabsView != null) {
             checkUi_optionalTabsVisible(fragmentView.isAttachedToWindow());
-            checkContactsTabBadge();
-            if (newsChanged) selectTab(viewPager.getCurrentPosition(), false);
+            selectTab(viewPager.getCurrentPosition(), false);
         }
         checkReplacedFragments(false);
     }
@@ -1167,7 +1093,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private void checkUi_optionalTabsVisible(boolean animated) {
         if (tabsView != null) {
             tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown, animated);
-            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown, animated);
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callsTabShown, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callsTabShown, animated);
         }
@@ -1185,7 +1110,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .add(NotificationCenter.notificationsCountUpdated)
             .add(NotificationCenter.updateInterfaces)
             .add(NotificationCenter.mainUserInfoChanged)
-            .add(NotificationCenter.contactsPermissionBadgeCheck)
             .add(NotificationCenter.appConfigUpdated)
             .add(NotificationCenter.currentUserPremiumStatusChanged)
             .add(NotificationCenter.callTabsVisibleToggled)
@@ -1194,8 +1118,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .addGlobal(NotificationCenter.appUpdateLoading)
             .addGlobal(NotificationCenter.needSetDayNightTheme);
 
-        // newsTabShown and callsTabShown are set in the constructor (Chats may already be placed); a change since then
-        // goes through checkOptionalTabs(), which moves the pages with them
+        // Refresh optional tabs if settings changed since construction.
         checkOptionalTabs();
 
         return super.onFragmentCreate();

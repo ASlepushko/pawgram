@@ -166,7 +166,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int raiseToListenRow;
     private int nextMediaTapRow;
     private int sendByEnterRow;
-    private int hideNewsTabRow;
+    private int enableNewsTabRow;
     private int saveToGalleryOption1Row;
     private int saveToGalleryOption2Row;
     private int saveToGallerySectionRow;
@@ -700,7 +700,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         raiseToListenRow = -1;
         nextMediaTapRow = -1;
         sendByEnterRow = -1;
-        hideNewsTabRow = -1;
+        enableNewsTabRow = -1;
         saveToGalleryOption1Row = -1;
         saveToGalleryOption2Row = -1;
         saveToGallerySectionRow = -1;
@@ -816,7 +816,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 sensitiveContentRow = rowCount++;
             }
             sendByEnterRow = rowCount++;
-            hideNewsTabRow = rowCount++;
+            enableNewsTabRow = rowCount++;
             distanceRow = rowCount++;
             otherSectionRow = rowCount++;
         } else {
@@ -1488,11 +1488,11 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 });
                 builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
                 showDialog(builder.create());
-            } else if (position == hideNewsTabRow) {
-                boolean hidden = !MainTabsActivity.isNewsTabHidden();
-                MainTabsActivity.setNewsTabHidden(hidden);
+            } else if (position == enableNewsTabRow) {
+                boolean enabled = !MainTabsActivity.isNewsTabEnabled();
+                MainTabsActivity.setNewsTabEnabled(enabled);
                 if (view instanceof TextCheckCell) {
-                    ((TextCheckCell) view).setChecked(hidden);
+                    ((TextCheckCell) view).setChecked(enabled);
                 }
             } else if (position == chatBlurRow) {
                 SharedConfig.toggleChatBlur();
@@ -2739,8 +2739,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         textCheckCell.setTextAndValueAndCheck(getString("DirectShare", R.string.DirectShare), getString("DirectShareInfo", R.string.DirectShareInfo), SharedConfig.directShare, false, true);
                     } else if (position == sensitiveContentRow) {
                         textCheckCell.setTextAndValueAndCheck(getString(R.string.ShowSensitiveContent), getString(R.string.ShowSensitiveContentInfo), getMessagesController().showSensitiveContent(), true, true);
-                    } else if (position == hideNewsTabRow) {
-                        textCheckCell.setTextAndCheck(getString(R.string.PawgramHideNewsTab), MainTabsActivity.isNewsTabHidden(), true);
+                    } else if (position == enableNewsTabRow) {
+                        textCheckCell.setTextAndCheck(getString(R.string.PawgramEnableNewsTab), MainTabsActivity.isNewsTabEnabled(), true);
                     } else if (position == chatBlurRow) {
                         textCheckCell.setTextAndCheck(getString("BlurInChat", R.string.BlurInChat), SharedConfig.chatBlurEnabled(), true);
                     }
@@ -2882,7 +2882,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 return TYPE_HEADER;
             } else if (position == automaticBrightnessRow) {
                 return TYPE_BRIGHTNESS;
-            } else if (position == scheduleLocationRow || position == sendByEnterRow || position == hideNewsTabRow ||
+            } else if (position == scheduleLocationRow || position == sendByEnterRow || position == enableNewsTabRow ||
                     position == raiseToSpeakRow || position == raiseToListenRow || position == pauseOnRecordRow ||
                     position == directShareRow || position == chatBlurRow || position == pauseOnMediaRow || position == nextMediaTapRow || position == sensitiveContentRow) {
                 return TYPE_TEXT_CHECK;
