@@ -8728,6 +8728,10 @@ public class Theme {
 
     public static int getColor(int key, ResourcesProvider provider) {
         if (provider != null) {
+            final int pawgramColor = getPawgramColor(key, provider.isDark());
+            if (pawgramColor != 0) {
+                return pawgramColor;
+            }
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);
                 if (compactColor != null) {
@@ -8753,6 +8757,10 @@ public class Theme {
 
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
         if (SharedConfig.compactMode) {
+            final int pawgramColor = getPawgramColor(key, currentTheme != null && currentTheme.isDark());
+            if (pawgramColor != 0) {
+                return pawgramColor;
+            }
             // compact mode swaps some message colors for its own keys, see getCompactColor
             final Integer compactColor = getCompactColor(key, null);
             if (compactColor != null) {
@@ -8768,39 +8776,74 @@ public class Theme {
         return getColorFromTable(currentColors, key, isDefault);
     }
 
-    /**
-     * {@link #getColor(int)} without the animated colors, on the given color table: also used while a new table is computed
-     * and not published yet ({@link ThemeAccent#fillAccentColors}).
-     */
-    private static int getColorFromTable(SparseIntArray currentColors, int key, boolean[] isDefault) {
-        if (key == key_featuredStickers_addButton || key == key_chats_actionBackground) {
+    private static int getPawgramColor(int key, boolean dark) {
+        if (key == key_featuredStickers_addButton || key == key_chats_actionBackground
+                || key == key_chats_unreadCounter) {
             return 0xff7c17be;
         }
         if (key == key_featuredStickers_addButton2 || key == key_featuredStickers_addButtonPressed
                 || key == key_chats_actionPressedBackground) {
             return 0xff5a0f8c;
         }
-        if (key == key_featuredStickers_buttonText) {
+        if (key == key_featuredStickers_buttonText || key == key_chat_inMediaIcon
+                || key == key_chat_inMediaIconSelected || key == key_chat_outMediaIcon
+                || key == key_chat_outMediaIconSelected) {
             return Color.WHITE;
         }
-        if (key == key_chat_messagePanelSend || key == key_chats_sentCheck || key == key_chats_sentReadCheck
-                || key == key_chat_outSentCheck || key == key_chat_outSentCheckSelected
-                || key == key_chat_outSentCheckRead || key == key_chat_outSentCheckReadSelected
-                || key == key_chat_compact_outCheck || key == key_checkbox || key == key_checkboxSquareBackground
-                || key == key_switchTrackChecked || key == key_switchTrackBlueChecked
-                || key == key_chat_outLoader || key == key_chat_outLoaderSelected
-                || key == key_chat_inLoader || key == key_chat_inLoaderSelected
-                || key == key_chat_outAudioSeekbarFill || key == key_chat_inAudioSeekbarFill) {
-            return currentTheme != null && currentTheme.isDark() ? 0xffc08ce6 : 0xff7c17be;
+        if (key == key_chat_inLoader || key == key_chat_outLoader) {
+            return 0xff7c17be;
         }
-        if (key == key_chats_onlineCircle) {
-            return currentTheme != null && currentTheme.isDark() ? 0xff3bffaf : 0xff14b981;
+        if (key == key_chat_inLoaderSelected || key == key_chat_outLoaderSelected) {
+            return 0xff5a0f8c;
+        }
+        if (key == key_chats_onlineCircle || key == key_chat_status || key == key_profile_status) {
+            return dark ? 0xff3bffaf : 0xff087f5b;
         }
         if (key == key_chat_mediaLoaderPhoto || key == key_chat_mediaLoaderPhotoSelected) {
             return key == key_chat_mediaLoaderPhoto ? 0xb35a0f8c : 0xcc5a0f8c;
         }
-        if (key == key_chat_mediaProgress) {
+        if (key == key_chat_mediaProgress || key == key_chat_inFileProgress
+                || key == key_chat_inFileProgressSelected || key == key_chat_outFileProgress
+                || key == key_chat_outFileProgressSelected) {
             return 0xffe6c8f5;
+        }
+        if (dark) {
+            if (key == key_chat_inBubble || key == key_chat_inFileBackground
+                    || key == key_glass_targetMainTabs || key == key_glass_targetMainTopPanel) {
+                return 0xff25262d;
+            }
+            if (key == key_chat_inBubbleSelected || key == key_chat_inFileBackgroundSelected) {
+                return 0xff353341;
+            }
+        }
+        if ((key >= key_windowBackgroundWhiteBlueText && key <= key_windowBackgroundWhiteBlueText7)
+                || key == key_telegram_color_text || key == key_dialogTextBlue || key == key_dialogButton
+                || key == key_glass_tabSelected || key == key_glass_tabSelectedText
+                || key == key_chat_messagePanelSend || key == key_chat_attachActiveTab
+                || key == key_chat_messageLinkIn || key == key_chat_messageLinkOut
+                || key == key_chat_inReplyLine || key == key_chat_outReplyLine
+                || key == key_chat_inPreviewLine || key == key_chat_outPreviewLine
+                || key == key_chat_inPreviewInstantText || key == key_chat_outPreviewInstantText
+                || key == key_chats_sentCheck || key == key_chats_sentReadCheck
+                || key == key_chat_outSentCheck || key == key_chat_outSentCheckSelected
+                || key == key_chat_outSentCheckRead || key == key_chat_outSentCheckReadSelected
+                || key == key_chat_compact_outCheck || key == key_checkbox || key == key_checkboxSquareBackground
+                || key == key_switchTrackChecked || key == key_switchTrackBlueChecked
+                || key == key_chat_outAudioSeekbarFill || key == key_chat_inAudioSeekbarFill
+                || key == key_chat_outVoiceSeekbarFill || key == key_chat_inVoiceSeekbarFill) {
+            return dark ? 0xffd0a6f1 : 0xff7c17be;
+        }
+        return 0;
+    }
+
+    /**
+     * {@link #getColor(int)} without the animated colors, on the given color table: also used while a new table is computed
+     * and not published yet ({@link ThemeAccent#fillAccentColors}).
+     */
+    private static int getColorFromTable(SparseIntArray currentColors, int key, boolean[] isDefault) {
+        final int pawgramColor = getPawgramColor(key, currentTheme != null && currentTheme.isDark());
+        if (pawgramColor != 0) {
+            return pawgramColor;
         }
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
                 || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
