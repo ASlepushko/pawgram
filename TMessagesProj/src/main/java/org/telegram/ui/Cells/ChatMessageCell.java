@@ -24499,7 +24499,51 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             }
         }
-        return photoImage.draw(canvas);
+        final boolean drawn = photoImage.draw(canvas);
+        if (drawn && currentMessageObject != null
+                && (currentMessageObject.isVideo() || currentMessageObject.isRoundVideo())) {
+            drawVideoOutline(canvas);
+        }
+        return drawn;
+    }
+
+    private Paint videoOutlinePaint;
+    private RectF videoOutlineBounds;
+    private Path videoOutlinePath;
+    private float[] videoOutlineRadii;
+
+    private void drawVideoOutline(Canvas canvas) {
+        final float halfStroke = dpf2(1) / 2f;
+        final float left = photoImage.getImageX() + halfStroke;
+        final float top = photoImage.getImageY() + halfStroke;
+        final float right = photoImage.getImageX2() - halfStroke;
+        final float bottom = photoImage.getImageY2() - halfStroke;
+        if (right <= left || bottom <= top) {
+            return;
+        }
+
+        if (videoOutlinePaint == null) {
+            videoOutlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            videoOutlinePaint.setStyle(Paint.Style.STROKE);
+            videoOutlineBounds = new RectF();
+            videoOutlinePath = new Path();
+            videoOutlineRadii = new float[8];
+        }
+        if (videoOutlineBounds.left != left || videoOutlineBounds.top != top
+                || videoOutlineBounds.right != right || videoOutlineBounds.bottom != bottom) {
+            videoOutlineBounds.set(left, top, right, bottom);
+            videoOutlinePaint.setShader(new LinearGradient(left, bottom, right, top,
+                    0xff7c17be, 0xffb81f62, Shader.TileMode.CLAMP));
+        }
+        videoOutlinePaint.setStrokeWidth(halfStroke * 2f);
+        videoOutlinePaint.setAlpha(Math.round(140f * photoImage.getAlpha()));
+        int[] radii = photoImage.getRoundRadius();
+        for (int i = 0; i < radii.length; i++) {
+            videoOutlineRadii[i * 2] = videoOutlineRadii[i * 2 + 1] = Math.max(0, radii[i] - halfStroke);
+        }
+        videoOutlinePath.rewind();
+        videoOutlinePath.addRoundRect(videoOutlineBounds, videoOutlineRadii, Path.Direction.CW);
+        canvas.drawPath(videoOutlinePath, videoOutlinePaint);
     }
 
     public boolean areTags() {

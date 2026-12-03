@@ -8773,6 +8773,19 @@ public class Theme {
      * and not published yet ({@link ThemeAccent#fillAccentColors}).
      */
     private static int getColorFromTable(SparseIntArray currentColors, int key, boolean[] isDefault) {
+        if (key == key_featuredStickers_addButton || key == key_chats_actionBackground) {
+            return 0xff7c17be;
+        }
+        if (key == key_featuredStickers_addButton2 || key == key_featuredStickers_addButtonPressed
+                || key == key_chats_actionPressedBackground) {
+            return 0xff5a0f8c;
+        }
+        if (key == key_featuredStickers_buttonText) {
+            return Color.WHITE;
+        }
+        if (key == key_chat_messagePanelSend) {
+            return currentTheme != null && currentTheme.isDark() ? 0xffc08ce6 : 0xff7c17be;
+        }
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
                 || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
             return 0xffffffff;
