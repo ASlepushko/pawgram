@@ -8738,10 +8738,10 @@ public class Theme {
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);
                 if (compactColor != null) {
-                    return compactColor;
+                    return tintBlueUiColor(key, compactColor, provider.isDark());
                 }
             }
-            return provider.getColor(key);
+            return tintBlueUiColor(key, provider.getColor(key), provider.isDark());
         }
         return getColor(key);
     }
@@ -8775,16 +8775,35 @@ public class Theme {
             // compact mode swaps some message colors for its own keys, see getCompactColor
             final Integer compactColor = getCompactColor(key, null);
             if (compactColor != null) {
-                return compactColor;
+                return tintBlueUiColor(key, compactColor, currentTheme != null && currentTheme.isDark());
             }
         }
         if (!ignoreAnimation && animatingColors != null) {
             int index = animatingColors.indexOfKey(key);
             if (index >= 0) {
-                return animatingColors.valueAt(index);
+                return tintBlueUiColor(key, animatingColors.valueAt(index), currentTheme != null && currentTheme.isDark());
             }
         }
-        return getColorFromTable(currentColors, key, isDefault);
+        return tintBlueUiColor(key, getColorFromTable(currentColors, key, isDefault), currentTheme != null && currentTheme.isDark());
+    }
+
+    private static int tintBlueUiColor(int key, int color, boolean dark) {
+        if (key == key_chat_wallpaper || key == key_chat_wallpaper_gradient_to1
+                || key == key_chat_wallpaper_gradient_to2 || key == key_chat_wallpaper_gradient_to3) {
+            return color;
+        }
+        final int red = Color.red(color);
+        final int green = Color.green(color);
+        final int blue = Color.blue(color);
+        if (blue - red < 24 || green - red < 12 || blue - green < 8) {
+            return color;
+        }
+        final float strength = Math.min(1f, (blue - red) / 110f);
+        final int neutral = Color.rgb(green, green, green);
+        final int violet = dark
+                ? (green >= 126 ? 0xffd0a6f1 : 0xff7c17be)
+                : (green >= 178 ? 0xffd5c3e6 : 0xff7c17be);
+        return (color & 0xff000000) | (ColorUtils.blendARGB(neutral, violet, strength) & 0x00ffffff);
     }
 
     private static int getPawgramColor(int key, boolean dark) {
@@ -8818,6 +8837,12 @@ public class Theme {
                 || key == key_chat_outFileProgressSelected) {
             return 0xffe6c8f5;
         }
+        if (key == key_chat_serviceBackground || key == key_chat_serviceBackgroundSelected) {
+            return dark ? 0xff353341 : 0xff5a496b;
+        }
+        if (key == key_chat_serviceLink) {
+            return 0xffe1c4f9;
+        }
         if (key == key_chat_inBubble) {
             return dark ? 0xff25262d : 0xffe5e6eb;
         }
@@ -8834,7 +8859,15 @@ public class Theme {
             return dark ? 0xfff0f1f3 : 0xff2d2f36;
         }
         if (dark) {
-            if (key == key_chat_inFileBackground || key == key_glass_targetMainTabs || key == key_glass_targetMainTopPanel) {
+            if (key == key_windowBackgroundWhite || key == key_actionBarDefault
+                    || key == key_actionBarDefaultArchived || key == key_dialogBackground) {
+                return 0xff1a1b20;
+            }
+            if (key == key_windowBackgroundGray) {
+                return 0xff121318;
+            }
+            if (key == key_chat_inFileBackground || key == key_glass_targetMainTabs
+                    || key == key_glass_targetMainTopPanel || key == key_chat_messagePanelBackground) {
                 return 0xff25262d;
             }
             if (key == key_chat_inFileBackgroundSelected) {
@@ -8844,6 +8877,8 @@ public class Theme {
         if ((key >= key_windowBackgroundWhiteBlueText && key <= key_windowBackgroundWhiteBlueText7)
                 || key == key_telegram_color_text || key == key_dialogTextBlue || key == key_dialogButton
                 || key == key_glass_tabSelected || key == key_glass_tabSelectedText
+                || key == key_actionBarTabActiveText || key == key_actionBarTabLine
+                || key == key_profile_verifiedBackground || key == key_windowBackgroundWhiteInputFieldActivated
                 || key == key_chat_messagePanelSend || key == key_chat_attachActiveTab
                 || key == key_chat_messageLinkIn || key == key_chat_messageLinkOut
                 || key == key_chat_inReplyLine || key == key_chat_outReplyLine

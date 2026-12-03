@@ -410,6 +410,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
     private int overrideBackground = -1;
     private int overrideText = -1;
     private Paint overrideBackgroundPaint;
+    private Paint pawgramServiceBackgroundPaint;
     private TextPaint overrideTextPaint;
     private int overrideColor;
     private ArrayList<Integer> lineWidths = new ArrayList<>();
@@ -3863,6 +3864,14 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         Paint backgroundPaint = getThemedPaint(Theme.key_paint_chatActionBackground);
         Paint darkenBackgroundPaint = getThemedPaint(Theme.key_paint_chatActionBackgroundDarken);
         textPaint = (TextPaint) getThemedPaint(Theme.key_paint_chatActionText);
+        final boolean flatPill = overrideBackground < 0 && !hasWalletActionLayout() && !isMessageActionSuggestedPostApproval();
+        if (flatPill) {
+            if (pawgramServiceBackgroundPaint == null) {
+                pawgramServiceBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            }
+            pawgramServiceBackgroundPaint.setColor(getThemedColor(Theme.key_chat_serviceBackground));
+            backgroundPaint = pawgramServiceBackgroundPaint;
+        }
         if (overrideBackground >= 0) {
             int color = getThemedColor(overrideBackground);
             if (overrideBackgroundPaint == null) {
@@ -3921,7 +3930,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         }
         if (currentMessageObject == null || !currentMessageObject.isRepostPreview) {
             canvas.drawPath(backgroundPath, backgroundPaint);
-            if (hasGradientService() && darkenBackgroundPaint.getAlpha() > 0) {
+            if (!flatPill && hasGradientService() && darkenBackgroundPaint.getAlpha() > 0) {
                 canvas.drawPath(backgroundPath, darkenBackgroundPaint);
             }
             if (dimAmount > 0) {
