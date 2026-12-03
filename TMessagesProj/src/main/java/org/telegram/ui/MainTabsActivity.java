@@ -135,6 +135,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      * What the first two pages and the page at {@link #POSITION_CALLS_OR_SETTINGS} are now. Known from the constructor on:
      * {@link #prepareDialogsActivity} places Chats before the fragment is created.
      */
+    private static final String HIDE_NEWS_TAB = "pawgram_hide_news_tab";
+
+    public static boolean isNewsTabHidden() {
+        return MessagesController.getGlobalMainSettings().getBoolean(HIDE_NEWS_TAB, false);
+    }
+
+    public static void setNewsTabHidden(boolean hidden) {
+        MessagesController.getGlobalMainSettings().edit().putBoolean(HIDE_NEWS_TAB, hidden).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.newsTabVisibilityChanged);
+    }
+
     private boolean newsTabShown, callsTabShown;
     /** A News change came while the pager moved: it is applied at the scroll's end. */
     private boolean optionalTabsPending;
@@ -167,7 +178,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3SourceColor = new GlassSourceColor();
 
         // the pages are made by these two, and checkOptionalTabs() keeps them, the tabs and the pages together
-        newsTabShown = getMessagesController().newsFeedAllowed();
+        newsTabShown = getMessagesController().newsFeedAllowed() && !isNewsTabHidden();
         callsTabShown = getMessagesController().callsTabShown();
 
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
@@ -1074,14 +1085,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
         } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
             checkContactsTabBadge();
-        } else if (id == NotificationCenter.appConfigUpdated || id == NotificationCenter.currentUserPremiumStatusChanged || id == NotificationCenter.callTabsVisibleToggled) {
+        } else if (id == NotificationCenter.appConfigUpdated || id == NotificationCenter.currentUserPremiumStatusChanged || id == NotificationCenter.callTabsVisibleToggled || id == NotificationCenter.newsTabVisibilityChanged) {
             checkOptionalTabs(); // news_feed changed (or Premium, for "premium"), or the user's Calls tab
         }
     }
 
     /** News or Contacts, Calls or Settings: the tabs and their pages follow the news_feed app config and the user's Calls tab setting. */
     private void checkOptionalTabs() {
-        final boolean news = getMessagesController().newsFeedAllowed();
+        final boolean news = getMessagesController().newsFeedAllowed() && !isNewsTabHidden();
         final boolean calls = getMessagesController().callsTabShown();
         final boolean newsChanged = news != newsTabShown, callsChanged = calls != callsTabShown;
         if (!newsChanged && !callsChanged) {
@@ -1178,6 +1189,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .add(NotificationCenter.appConfigUpdated)
             .add(NotificationCenter.currentUserPremiumStatusChanged)
             .add(NotificationCenter.callTabsVisibleToggled)
+            .addGlobal(NotificationCenter.newsTabVisibilityChanged)
             .addGlobal(NotificationCenter.appUpdateAvailable)
             .addGlobal(NotificationCenter.appUpdateLoading)
             .addGlobal(NotificationCenter.needSetDayNightTheme);

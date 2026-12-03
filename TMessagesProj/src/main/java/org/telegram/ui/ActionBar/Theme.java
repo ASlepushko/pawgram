@@ -7660,7 +7660,7 @@ public class Theme {
         dialogs_countGrayPaint.setColor(getColor(key_chats_unreadCounterMuted));
         dialogs_actionMessagePaint.setColor(getColor(key_chats_actionMessage));
         dialogs_errorPaint.setColor(getColor(key_chats_sentError));
-        dialogs_onlinePaint.setColor(getColor(key_windowBackgroundWhiteBlueText3));
+        dialogs_onlinePaint.setColor(getColor(key_chats_onlineCircle));
         dialogs_offlinePaint.setColor(getColor(key_windowBackgroundWhiteGrayText3));
 
         setDrawableColorByKey(dialogs_lockDrawable, key_chats_secretIcon);
@@ -8783,8 +8783,24 @@ public class Theme {
         if (key == key_featuredStickers_buttonText) {
             return Color.WHITE;
         }
-        if (key == key_chat_messagePanelSend) {
+        if (key == key_chat_messagePanelSend || key == key_chats_sentCheck || key == key_chats_sentReadCheck
+                || key == key_chat_outSentCheck || key == key_chat_outSentCheckSelected
+                || key == key_chat_outSentCheckRead || key == key_chat_outSentCheckReadSelected
+                || key == key_chat_compact_outCheck || key == key_checkbox || key == key_checkboxSquareBackground
+                || key == key_switchTrackChecked || key == key_switchTrackBlueChecked
+                || key == key_chat_outLoader || key == key_chat_outLoaderSelected
+                || key == key_chat_inLoader || key == key_chat_inLoaderSelected
+                || key == key_chat_outAudioSeekbarFill || key == key_chat_inAudioSeekbarFill) {
             return currentTheme != null && currentTheme.isDark() ? 0xffc08ce6 : 0xff7c17be;
+        }
+        if (key == key_chats_onlineCircle) {
+            return currentTheme != null && currentTheme.isDark() ? 0xff3bffaf : 0xff14b981;
+        }
+        if (key == key_chat_mediaLoaderPhoto || key == key_chat_mediaLoaderPhotoSelected) {
+            return key == key_chat_mediaLoaderPhoto ? 0xb35a0f8c : 0xcc5a0f8c;
+        }
+        if (key == key_chat_mediaProgress) {
+            return 0xffe6c8f5;
         }
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
                 || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
