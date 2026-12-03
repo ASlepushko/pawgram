@@ -72,9 +72,7 @@ import org.telegram.tgnet.Vector;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeColors;
 import org.telegram.ui.ActionBar.ThemeBind;
-import org.telegram.ui.ActionBar.ThemeColors;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Components.BottomPagesView;
 import org.telegram.ui.Components.LayoutHelper;
@@ -663,11 +661,20 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         private final GenericProvider<Void, Bitmap> telegramBackdropProvider = v -> {
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             int size = dp(ICON_HEIGHT_DP);
-            paint.setColor(ThemeColors.TELEGRAM_COLOR);
+            paint.setColor(0xff35234d);
             Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
             return bm;
+        };
+
+        private final GenericProvider<Void, Bitmap> pawgramMarkProvider = v -> {
+            int size = dp(108);
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Drawable mark = getParentActivity().getDrawable(R.drawable.pawgram_foreground);
+            mark.setBounds(0, 0, size, size);
+            mark.draw(new Canvas(bitmap));
+            return bitmap;
         };
 
         private final GenericProvider<Void, Bitmap> telegramMaskProvider = v -> {
@@ -803,7 +810,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(R.drawable.intro_powerful_star, 18);
             loadTexture(R.drawable.intro_private_door, 19);
             loadTexture(R.drawable.intro_private_screw, 20);
-            loadTexture(R.drawable.intro_tg_plane, 21);
+            loadTexture(pawgramMarkProvider, 21);
             loadTexture(telegramBackdropProvider, 22);
             loadTexture(telegramMaskProvider, 23);
 
