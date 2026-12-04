@@ -147,3 +147,18 @@ footer { border-top: 1px solid var(--line); }
   .hero-icon, .terminal::after { animation: none; }
   .terminal::after { display: none; }
 }
+@media (min-width: 960px) and (min-height: 740px) {
+  .shell { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; }
+  main { display: grid; grid-template-rows: minmax(min-content, 1fr) auto auto; }
+  header, footer { padding-block: .65rem; }
+  .hero { min-height: 0; padding-block: clamp(.85rem, 3vh, 3rem); }
+  .hero-art { height: clamp(130px, 22vh, 270px); }
+  .hero-icon { width: clamp(108px, 17vh, 220px); }
+  h1 { font-size: clamp(4.5rem, 10.2vh, 8.5rem); }
+  .hero p { margin-block: .75rem 1rem; }
+  .connection, .downloads { padding-block: .95rem; }
+  h2 { font-size: clamp(1.35rem, 3vh, 2rem); }
+  .terminal, dl { margin-top: .55rem; }
+  .route li { padding-block: .45rem; }
+  dl > div { padding-block: .52rem; }
+}
