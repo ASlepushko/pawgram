@@ -1,0 +1,8 @@
+{
+  "linux": { "stable": { "released": 7005001, "testing": 7005001, "link": "" } },
+  "win":   { "stable": { "released": 7005001, "testing": 7005001, "link": "" } },
+  "win64": { "stable": { "released": 7005001, "testing": 7005001, "link": "" } },
+  "winarm": { "stable": { "released": 7005001, "testing": 7005001, "link": "" } },
+  "mac":   { "stable": { "released": 7005001, "testing": 7005001, "link": "" } },
+  "armac": { "stable": { "released": 7005001, "testing": 7005001, "link": "" } }
+}
