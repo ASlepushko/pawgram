@@ -154,17 +154,17 @@ footer { border-top: 1px solid var(--line); }
   background: radial-gradient(ellipse at 29% 27%, #50276f 0%, #271638 32%, transparent 76%);
 }
 .hero {
-  justify-items: start;
-  text-align: left;
+  justify-items: center;
+  text-align: center;
   min-height: 0;
   background: none;
   padding: clamp(2rem, 5vh, 5rem) var(--edge);
 }
-.hero::before { mask-image: radial-gradient(ellipse at 34% 30%, black 2%, transparent 73%); }
+.hero::before { mask-image: radial-gradient(ellipse at 50% 30%, black 2%, transparent 73%); }
 .hero-art { width: min(100%, 620px); height: clamp(145px, 23vh, 240px); }
 .hero-icon { width: clamp(118px, 18vh, 210px); }
 h1 { font-size: clamp(4rem, 9.5vw, 9rem); }
-.hero p { margin: .9rem 0 0; color: var(--text); font-size: clamp(1.05rem, 2.2vw, 1.65rem); }
+.hero p { margin: .9rem auto 0; color: var(--text); font-size: clamp(1.05rem, 2.2vw, 1.65rem); }
 .hero .description { max-width: 46ch; margin-top: .55rem; color: var(--muted); font-size: 1rem; }
 .downloads {
   align-self: center;
