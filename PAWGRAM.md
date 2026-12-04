@@ -16,7 +16,7 @@ unset PAWGRAM_TELEGRAM_API_ID PAWGRAM_TELEGRAM_API_HASH PAWGRAM_RELEASE_KEYSTORE
 
 Debug uses the local Android debug key. Standalone release is unsigned without the private Pawgram PKCS12 keystore and passphrase.
 
-The standalone module includes the Firebase Android configuration for this package in the ChatQQ project. Push delivery must be tested separately with a signed-in client. The native Telegram data-center connections use a loopback adapter that forwards SOCKS5 over pinned TLS to the RU VPS on port 19443. The RU VPS forwards TLS over WireGuard to the Kazakhstan listener, which connects only to allowed Telegram IP ranges and ports. New installations request approval after the user confirms their phone number. The Android app creates its own relay credential and stores it in the private no-backup directory. The enrollment server receives the phone number and a credential digest. Telegram verification codes and passwords stay in the Telegram login flow. Existing manually issued credentials continue to work. Android push and external web content follow their respective network stacks.
+The standalone module includes the Firebase Android configuration for this package in the ChatQQ project. Push delivery must be tested separately with a signed-in client. The native Telegram data-center connections use a loopback adapter that forwards SOCKS5 over pinned TLS to the RU VPS on port 19443. The RU VPS forwards TLS over WireGuard to the Kazakhstan listener, which connects only to allowed Telegram IP ranges and ports. New installations request approval after the user confirms their phone number. The Android app creates its own relay credential and stores it in the private no-backup directory. The enrollment server receives the phone number and a credential digest. Telegram verification codes and passwords stay in the Telegram login flow. Existing manually issued credentials continue to work. A signed-in installation without a relay credential can submit an approval request for the current account without signing out. Android push and external web content follow their respective network stacks.
 
 ## Upstream updates
 
@@ -43,3 +43,11 @@ Run `pawgram/native-route/enrollment.py` with the supplied systemd unit. Install
 Set up a private nginx Basic Auth credential for `/telegram/admin` at `/etc/nginx/pawgram-approvals.htpasswd`. Include `pawgram/site/pawgram-enrollment.nginx.conf` in the nginx HTTP context and the landing snippet in the existing HTTPS virtual host. The enrollment service only listens on loopback. Keep the systemd database directory private.
 
 On the admin page, approve or decline pending device requests. Approving grants relay use to the requesting device. Telegram independently verifies the number during sign-in. Revoking removes the phone number from the queue and closes the device’s active relay connections within about five seconds.
+
+To manage an existing manual credential in the admin panel, import its registry entry with a device label:
+
+```bash
+python3 pawgram/native-route/import_manual_key.py /path/to/route.keys /var/lib/pawgram-enrollment/requests.sqlite owner-phone "Pixel 10 Pro Fold"
+```
+
+The device keeps using the same credential. Once imported, the legacy registry entry is removed so revoking the approval disables that credential.

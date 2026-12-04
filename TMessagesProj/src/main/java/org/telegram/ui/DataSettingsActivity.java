@@ -37,6 +37,7 @@ import org.telegram.messenger.SaveToGallerySettingsHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.voip.Instance;
+import org.telegram.tgnet.PawgramEnrollment;
 import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -557,7 +558,7 @@ public class DataSettingsActivity extends BaseFragment {
                 showDialog(builder.create());
             } else if (position == proxyRow) {
                 if (PawgramRoute.isManaged(getParentActivity())) {
-                    PawgramRoute.showKeyDialog(getParentActivity());
+                    PawgramEnrollment.openForAccount(getParentActivity(), currentAccount);
                 } else {
                     presentFragment(new ProxyListActivity());
                 }

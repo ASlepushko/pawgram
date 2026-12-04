@@ -1,14 +1,7 @@
 package org.telegram.tgnet;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
-import android.os.Build;
-import android.text.InputType;
 import android.util.AtomicFile;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import org.telegram.messenger.R;
 
@@ -101,42 +94,6 @@ public final class PawgramRoute {
             file.failWrite(output);
             return false;
         }
-    }
-
-    public static void showKeyDialog(Activity activity) {
-        EditText input = new EditText(activity);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setSaveEnabled(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            input.setImportantForAutofill(EditText.IMPORTANT_FOR_AUTOFILL_NO);
-        }
-        input.setSingleLine(true);
-        FrameLayout container = new FrameLayout(activity);
-        int padding = Math.round(24 * activity.getResources().getDisplayMetrics().density);
-        container.setPadding(padding, 0, padding, 0);
-        container.addView(input);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.PawgramRouteTitle)
-                .setMessage(R.string.PawgramRouteInstructions)
-                .setView(container)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-            String key = input.getText().toString().trim();
-            if (!key.matches("[0-9a-f]{64}")) {
-                input.setError(activity.getString(R.string.PawgramRouteInvalidKey));
-                return;
-            }
-            if (!saveKey(activity, key)) {
-                input.setError(activity.getString(R.string.PawgramRouteSaveError));
-                return;
-            }
-            input.getText().clear();
-            dialog.dismiss();
-            Toast.makeText(activity, R.string.PawgramRouteSaved, Toast.LENGTH_SHORT).show();
-        });
-        dialog.setOnDismissListener(ignored -> input.getText().clear());
     }
 
     static synchronized int start(Context context) {

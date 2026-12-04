@@ -153,6 +153,7 @@ import org.telegram.messenger.voip.VoIPPendingCall;
 import org.telegram.messenger.voip.VoIPPreNotificationService;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.PawgramEnrollment;
 import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLParseException;
@@ -7231,10 +7232,16 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     View feedbackView;
+    private boolean pawgramApprovalPrompted;
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (!pawgramApprovalPrompted && PawgramRoute.isManaged(this)
+                && UserConfig.getInstance(currentAccount).isClientActivated() && PawgramRoute.needsKey(this)) {
+            pawgramApprovalPrompted = true;
+            PawgramEnrollment.openForAccount(this, currentAccount);
+        }
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);
@@ -8526,7 +8533,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     return;
                 }
                 if (PawgramRoute.isManaged(this)) {
-                    PawgramRoute.showKeyDialog(this);
+                    PawgramEnrollment.openForAccount(this, currentAccount);
                 } else {
                     presentFragment(new ProxyListActivity());
                 }

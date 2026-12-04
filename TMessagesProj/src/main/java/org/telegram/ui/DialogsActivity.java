@@ -136,6 +136,7 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
 import org.telegram.messenger.utils.SearchTextWatcher;
+import org.telegram.tgnet.PawgramEnrollment;
 import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
@@ -13699,7 +13700,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             proxyMenuSubItem.setOnClickListener(v -> {
                 io.dismiss();
                 if (PawgramRoute.isManaged(getParentActivity())) {
-                    PawgramRoute.showKeyDialog(getParentActivity());
+                    PawgramEnrollment.openForAccount(getParentActivity(), currentAccount);
                 } else {
                     presentFragment(new ProxyListActivity());
                 }

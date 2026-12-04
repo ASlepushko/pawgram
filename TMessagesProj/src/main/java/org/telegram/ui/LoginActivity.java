@@ -799,7 +799,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         proxyButtonView.setImageDrawable(proxyDrawable = new ProxyDrawable(context));
         proxyButtonView.setOnClickListener(v -> {
             if (PawgramRoute.isManaged(getParentActivity())) {
-                PawgramRoute.showKeyDialog(getParentActivity());
+                PawgramEnrollment.openForAccount(getParentActivity(), currentAccount);
             } else {
                 presentFragment(new ProxyListActivity());
             }

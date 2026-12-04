@@ -9,6 +9,7 @@ import android.util.AtomicFile;
 
 import org.json.JSONObject;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -30,6 +31,25 @@ public final class PawgramEnrollment {
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private static final char[] HEX = "0123456789abcdef".toCharArray();
+
+    public static void openForAccount(Activity activity, int account) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        var user = UserConfig.getInstance(account).getCurrentUser();
+        if (user == null || user.phone == null || user.phone.isEmpty()) {
+            showMessage(activity, R.string.PawgramEnrollUseLogin);
+            return;
+        }
+        ConnectionsManager manager = ConnectionsManager.getInstance(account);
+        int state = manager.getConnectionState();
+        if (!PawgramRoute.needsKey(activity) && (state == ConnectionsManager.ConnectionStateConnected
+                || state == ConnectionsManager.ConnectionStateUpdating)) {
+            showMessage(activity, R.string.PawgramEnrollAccessActive);
+            return;
+        }
+        requestApproval(activity, "+" + user.phone, manager::resumeNetworkMaybe);
+    }
 
     public static void requestApproval(Activity activity, String phone, Runnable approved) {
         if (!phone.matches("\\+[1-9][0-9]{6,14}")) {

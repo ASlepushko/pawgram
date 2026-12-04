@@ -1,9 +1,5 @@
 <resources><string name="PawgramAppName" translatable="false">Pawgram</string>
     <string name="PawgramRouteTitle">Pawgram relay</string>
-    <string name="PawgramRouteInstructions">Enter the access key you received from Pawsoft. It is separate from your Telegram login code.</string>
-    <string name="PawgramRouteInvalidKey">Enter a 64-character access key.</string>
-    <string name="PawgramRouteSaveError">Could not save the key.</string>
-    <string name="PawgramRouteSaved">Access key saved</string>
     <string name="PawgramEnrollTitle">Pawgram access</string>
     <string name="PawgramEnrollConsent">Pawsoft will receive %1$s to approve access to the relay. The Telegram verification code stays in the app.</string>
     <string name="PawgramEnrollSend">Send request</string>
@@ -11,4 +7,6 @@
     <string name="PawgramEnrollRetry">Checking approval. The service will be tried again in a moment.</string>
     <string name="PawgramEnrollClosed">This request was closed. Contact Pawsoft for access.</string>
     <string name="PawgramEnrollInvalid">Enter a valid phone number.</string>
+    <string name="PawgramEnrollUseLogin">Enter and confirm your phone number on the login screen to request access.</string>
+    <string name="PawgramEnrollAccessActive">Relay access is active for this device.</string>
 </resources>

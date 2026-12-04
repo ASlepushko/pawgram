@@ -1,10 +1,6 @@
 <resources>
 
     <string name="PawgramRouteTitle">Реле Pawgram</string>
-    <string name="PawgramRouteInstructions">Введите ключ доступа, выданный Pawsoft. Код входа в Telegram здесь не нужен.</string>
-    <string name="PawgramRouteInvalidKey">Введите ключ доступа из 64 символов.</string>
-    <string name="PawgramRouteSaveError">Не удалось сохранить ключ.</string>
-    <string name="PawgramRouteSaved">Ключ доступа сохранён</string>
     <string name="PawgramEnrollTitle">Доступ к Pawgram</string>
     <string name="PawgramEnrollConsent">Номер %1$s будет отправлен Pawsoft для одобрения доступа к реле. Код Telegram остаётся в приложении.</string>
     <string name="PawgramEnrollSend">Отправить заявку</string>
@@ -12,4 +8,6 @@
     <string name="PawgramEnrollRetry">Проверяем статус. Скоро повторим попытку.</string>
     <string name="PawgramEnrollClosed">Заявка закрыта. Для доступа обратитесь в Pawsoft.</string>
     <string name="PawgramEnrollInvalid">Введите корректный номер телефона.</string>
+    <string name="PawgramEnrollUseLogin">Для заявки введите и подтвердите номер телефона на экране входа.</string>
+    <string name="PawgramEnrollAccessActive">Доступ к реле для этого устройства активен.</string>
 </resources>
