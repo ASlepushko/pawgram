@@ -29,6 +29,8 @@ def initialize(path):
             digest TEXT PRIMARY KEY, phone TEXT NOT NULL, created INTEGER NOT NULL,
             state TEXT NOT NULL CHECK(state IN ('pending', 'approved', 'revoked'))
         )""")
+        if not any(row["name"] == "label" for row in db.execute("PRAGMA table_info(requests)")):
+            db.execute("ALTER TABLE requests ADD COLUMN label TEXT NOT NULL DEFAULT ''")
 
 
 class EnrollmentHandler(BaseHTTPRequestHandler):
@@ -62,7 +64,7 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
         if self.path != PREFIX + "/admin":
             return self.json(404, "not_found")
         with closing(connect(self.server.database)) as db:
-            rows = db.execute("""SELECT digest, phone, created, state FROM requests
+            rows = db.execute("""SELECT digest, phone, created, state, label FROM requests
                 WHERE state = 'approved' OR (state = 'pending' AND created >= ?)
                 ORDER BY state DESC, created DESC LIMIT 300""", (int(time.time()) - REQUEST_TTL,)).fetchall()
         entries = []
@@ -72,7 +74,7 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
             buttons = "".join(f'<button name="action" value="{action}">{label}</button>' for action, label in choices)
             date = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(row["created"]))
             status = "Ожидает" if pending else "Одобрена"
-            entries.append(f"""<tr><td>{html.escape(row["phone"])}</td><td>{date}</td><td>{status}</td><td>
+            entries.append(f"""<tr><td>{html.escape(row["label"] or row["phone"])}</td><td>{date}</td><td>{status}</td><td>
                 <form method="post" action="{PREFIX}/admin"><input type="hidden" name="digest" value="{html.escape(row["digest"])}">{buttons}</form>
                 </td></tr>""")
         if not entries:
@@ -83,7 +85,7 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
             table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;padding:.6rem;border-bottom:1px solid #473356}}
             button{{color:white;background:#7c17be;border:0;border-radius:.4rem;padding:.45rem;margin:.2rem;cursor:pointer}}
             @media(max-width:600px){{td,th{{padding:.3rem;font-size:.82rem}}}}</style>
-            <h1>Заявки Pawgram</h1><table><thead><tr><th>Номер</th><th>Получена</th><th>Статус</th><th>Действие</th></tr></thead>
+            <h1>Заявки Pawgram</h1><table><thead><tr><th>Номер или устройство</th><th>Получена</th><th>Статус</th><th>Действие</th></tr></thead>
             <tbody>{''.join(entries)}</tbody></table></html>""", "text/html; charset=utf-8")
 
     def do_POST(self):
@@ -113,7 +115,7 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
                 db.execute("""UPDATE requests SET state='approved' WHERE digest=? AND state='pending' AND created>=?""",
                            (digest, int(time.time()) - REQUEST_TTL))
             else:
-                db.execute("UPDATE requests SET state='revoked', phone='' WHERE digest=?", (digest,))
+                db.execute("UPDATE requests SET state='revoked', phone='', label='' WHERE digest=?", (digest,))
         self.send_response(303)
         self.send_header("Location", PREFIX + "/admin")
         self.send_header("Content-Length", "0")
@@ -135,7 +137,7 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
                     count = db.execute("SELECT count(*) FROM requests WHERE state='pending'").fetchone()[0]
                     if count >= 200:
                         return self.json(429, "busy")
-                    db.execute("INSERT INTO requests VALUES (?, ?, ?, 'pending')", (digest, phone, now))
+                    db.execute("INSERT INTO requests (digest, phone, created, state) VALUES (?, ?, ?, 'pending')", (digest, phone, now))
                     return self.json(200, "pending")
             state = "not_found" if row is None else row["state"]
             if state == "pending" and row["created"] < now - REQUEST_TTL:

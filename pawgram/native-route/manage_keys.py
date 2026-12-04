@@ -18,22 +18,33 @@ def main():
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", args.name):
         parser.error("Name must contain 1–64 letters, digits, dots, underscores or hyphens")
 
-    registry = args.registry
+    try:
+        key = update_registry(args.registry, args.action, args.name)
+    except ValueError as error:
+        parser.error(str(error))
+    if key is not None:
+        print(key)
+
+
+def update_registry(registry, action, name, before_remove=None):
+    if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", name):
+        raise ValueError("Invalid key name")
     os.umask(0o077)
     with registry.with_name(registry.name + ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         entries = registry.read_text().splitlines() if registry.exists() else []
-        suffix = f" # {args.name}"
+        suffix = f" # {name}"
+        matches = [entry for entry in entries if entry.endswith(suffix)]
         remaining = [entry for entry in entries if not entry.endswith(suffix)]
         key = None
-        if args.action == "issue":
-            if remaining != entries:
-                parser.error("Name already has a key. Revoke it before issuing another.")
+        if action == "issue":
+            if matches:
+                raise ValueError("Name already has a key. Revoke it before issuing another.")
             key = secrets.token_hex(32)
             digest = hashlib.sha256(key.encode("ascii")).hexdigest()
             remaining.append(digest + suffix)
-        elif remaining == entries:
-            parser.error("No key found for this name.")
+        elif len(matches) != 1:
+            raise ValueError("Expected exactly one key for this name.")
 
         with tempfile.NamedTemporaryFile(mode="w", dir=registry.parent, delete=False) as output:
             temporary = Path(output.name)
@@ -41,12 +52,15 @@ def main():
                 output.writelines(entry + "\n" for entry in remaining)
                 output.flush()
                 os.fsync(output.fileno())
+                if before_remove is not None:
+                    digest = matches[0].removesuffix(suffix)
+                    if not re.fullmatch(r"[a-f0-9]{64}", digest):
+                        raise ValueError("Invalid registry digest")
+                    before_remove(digest)
                 os.replace(temporary, registry)
             finally:
                 temporary.unlink(missing_ok=True)
-
-    if key is not None:
-        print(key)
+    return key
 
 
 if __name__ == "__main__":
