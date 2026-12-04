@@ -205,3 +205,15 @@ h1 { font-size: clamp(4rem, 9.5vw, 9rem); }
   .hero p { margin-inline: auto; }
   .downloads { margin: 1rem var(--edge) 1.8rem; }
 }
+@media (min-width: 1080px) and (min-height: 580px) and (max-height: 700px) {
+  header, footer { padding-block: .4rem; }
+  .hero { padding-block: .7rem; }
+  .hero-art { height: 110px; }
+  .hero-icon { width: 96px; }
+  .downloads { padding-block: .85rem; margin-block: .65rem; }
+  .download-platform { padding-block: .6rem; }
+  .connection { display: flex; align-items: center; gap: 1.6rem; padding-block: .62rem; }
+  .connection h2 { flex: 0 0 9rem; font-size: 1.05rem; line-height: 1.23; }
+  .terminal { margin: 0; border: 0; }
+  .route { gap: clamp(.85rem, 3vw, 3rem); }
+}
