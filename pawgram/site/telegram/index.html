@@ -16,18 +16,37 @@
       <nav aria-label="Разделы"><a href="#route">Подключение</a><a href="#downloads">Сборки</a></nav>
     </header>
     <main>
-      <section class="hero">
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit"></div>
-          <div class="orbit orbit-inner"></div>
-          <img class="hero-icon" src="./pawgram.svg" width="432" height="432" alt="">
-        </div>
-        <div class="hero-copy">
-          <h1>Pawgram</h1>
-          <p>Независимый клиент на базе Telegram API. Ваш аккаунт и ваши чаты, подключение через реле Pawsoft.</p>
-          <a class="button" href="#downloads">К загрузкам <span aria-hidden="true">↓</span></a>
-        </div>
-      </section>
+      <div class="masthead">
+        <section class="hero" aria-labelledby="product-name">
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit"></div>
+            <div class="orbit orbit-inner"></div>
+            <img class="hero-icon" src="./pawgram.svg" width="432" height="432" alt="">
+          </div>
+          <div class="hero-copy">
+            <h1 id="product-name">Pawgram</h1>
+            <p>Ваш Telegram через реле Pawsoft.</p>
+            <p class="description">Независимый клиент на базе Telegram API. Войдите со своим аккаунтом и откройте привычные чаты, группы и каналы.</p>
+          </div>
+        </section>
+        <section class="downloads" id="downloads" aria-labelledby="download-title">
+          <h2 id="download-title">Загрузки</h2>
+          <div class="download-platform">
+            <div class="platform-heading"><h3>Android</h3><span>13.4.3 · ARM64</span></div>
+            <a class="button" href="./downloads/pawgram-13.4.3-arm64-release.apk" download>Скачать APK <span aria-hidden="true">↓</span></a>
+            <a class="text-download" href="./downloads/pawgram-13.4.3-arm64-debug.apk" download>Debug APK <span aria-hidden="true">↓</span></a>
+            <p>Для подключения нужен ключ доступа Pawsoft.</p>
+          </div>
+          <div class="download-platform">
+            <div class="platform-heading"><h3>Компьютер</h3></div>
+            <p>Windows, macOS и Linux в разработке.</p>
+          </div>
+          <div class="download-meta">
+            <a href="./downloads/pawgram-13.4.3-source.tar.gz">Исходный код</a>
+            <a href="./downloads/sha256.txt">SHA-256</a>
+          </div>
+        </section>
+      </div>
       <section class="connection" id="route" aria-labelledby="route-title">
         <h2 id="route-title">Как подключается Pawgram</h2>
         <div class="terminal">
@@ -37,13 +56,6 @@
             <li><span>03</span><strong>Telegram</strong><small>Подключение к дата-центрам</small></li>
           </ol>
         </div>
-      </section>
-      <section class="downloads" id="downloads" aria-labelledby="download-title">
-        <h2 id="download-title">Сборки</h2>
-        <dl>
-          <div><dt>Android <small>ARM64</small></dt><dd>Release и Debug</dd><dd class="status">Публичные APK пока недоступны</dd></div>
-          <div><dt>Компьютер</dt><dd>Windows, macOS, Linux</dd><dd class="status">Сборок пока нет</dd></div>
-        </dl>
       </section>
     </main>
     <footer><span class="footer-brand"><img src="./pawgram.svg" width="24" height="24" alt=""> Pawsoft</span><span>Независимый клиент Telegram</span></footer>

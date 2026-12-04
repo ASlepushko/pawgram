@@ -162,3 +162,49 @@ footer { border-top: 1px solid var(--line); }
   .route li { padding-block: .45rem; }
   dl > div { padding-block: .52rem; }
 }
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  min-height: min(660px, 72svh);
+  background: radial-gradient(ellipse at 29% 27%, #50276f 0%, #271638 32%, transparent 76%);
+}
+.hero {
+  justify-items: start;
+  text-align: left;
+  min-height: 0;
+  background: none;
+  padding: clamp(2rem, 5vh, 5rem) var(--edge);
+}
+.hero::before { mask-image: radial-gradient(ellipse at 34% 30%, black 2%, transparent 73%); }
+.hero-art { width: min(100%, 620px); height: clamp(145px, 23vh, 240px); }
+.hero-icon { width: clamp(118px, 18vh, 210px); }
+h1 { font-size: clamp(4rem, 9.5vw, 9rem); }
+.hero p { margin: .9rem 0 0; color: var(--text); font-size: clamp(1.05rem, 2.2vw, 1.65rem); }
+.hero .description { max-width: 46ch; margin-top: .55rem; color: var(--muted); font-size: 1rem; }
+.downloads {
+  align-self: center;
+  margin: 1.5rem var(--edge) 1.5rem 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #1b1229ee;
+}
+.download-platform { padding-block: .9rem; border-bottom: 1px solid var(--line); }
+.platform-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; }
+.platform-heading h3 { margin: 0; font-size: 1rem; }
+.platform-heading span, .download-meta { color: var(--accent); font: .75rem/1.5 var(--mono); }
+.download-platform .button { display: flex; justify-content: space-between; margin-top: .65rem; }
+.download-platform p { margin-top: .42rem; color: var(--muted); font-size: .86rem; }
+.text-download { display: inline-flex; gap: .6rem; margin-top: .5rem; color: var(--accent); font: .82rem/1.5 var(--mono); }
+.text-download:hover, .download-meta a:hover { color: var(--text); }
+.download-meta { display: flex; gap: .8rem 1.2rem; flex-wrap: wrap; padding-top: .85rem; }
+@media (min-width: 960px) and (min-height: 740px) {
+  main { grid-template-rows: minmax(min-content, 1fr) auto; }
+  .masthead { min-height: 0; }
+}
+@media (max-width: 760px) {
+  .masthead { grid-template-columns: 1fr; min-height: 0; }
+  .hero { justify-items: center; text-align: center; padding-bottom: 1.4rem; }
+  .hero p { margin-inline: auto; }
+  .downloads { margin: 1rem var(--edge) 1.8rem; }
+}
