@@ -118,10 +118,10 @@ public final class PawgramUpdater {
     }
 
     private static void showUpdate(Activity activity, Release release) {
-        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramUpdateTitle), null,
-                LocaleController.formatString(R.string.PawgramUpdateAvailable, release.name(), release.version()),
-                false, LocaleController.getString(R.string.PawgramUpdateDownload),
-                () -> download(activity, release), LocaleController.getString(R.string.PawgramLater));
+        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateTitle), null,
+                LocaleController.getPawgramString(R.string.PawgramUpdateAvailable, release.name(), release.version()),
+                false, LocaleController.getPawgramString(R.string.PawgramUpdateDownload),
+                () -> download(activity, release), LocaleController.getPawgramString(R.string.PawgramLater));
     }
 
     private static void download(Activity activity, Release release) {
@@ -130,9 +130,9 @@ public final class PawgramUpdater {
         }
         downloading = true;
         Context context = activity.getApplicationContext();
-        PawgramPanel loading = PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramUpdateDownloading),
-                null, LocaleController.getString(R.string.PawgramUpdateDownloadDescription), true,
-                null, null, LocaleController.getString(R.string.PawgramLater));
+        PawgramPanel loading = PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateDownloading),
+                null, LocaleController.getPawgramString(R.string.PawgramUpdateDownloadDescription), true,
+                null, null, LocaleController.getPawgramString(R.string.PawgramLater));
         worker.execute(() -> {
             File apk = null;
             try {
@@ -215,9 +215,9 @@ public final class PawgramUpdater {
 
     private static void beginInstall(Activity activity, File apk) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.getPackageManager().canRequestPackageInstalls()) {
-            PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramUpdateTitle),
-                    null, LocaleController.getString(R.string.PawgramUpdateAllowInstall), false,
-                    LocaleController.getString(R.string.PawgramUpdateSettings), () -> {
+            PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateTitle),
+                    null, LocaleController.getPawgramString(R.string.PawgramUpdateAllowInstall), false,
+                    LocaleController.getPawgramString(R.string.PawgramUpdateSettings), () -> {
                         pendingInstall = apk;
                         try {
                             activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -226,7 +226,7 @@ public final class PawgramUpdater {
                             pendingInstall = null;
                             notify(activity, R.string.PawgramUpdateInstallError);
                         }
-                    }, LocaleController.getString(R.string.PawgramLater));
+                    }, LocaleController.getPawgramString(R.string.PawgramLater));
             return;
         }
         try {
@@ -294,8 +294,8 @@ public final class PawgramUpdater {
     }
 
     private static void notify(Activity activity, int string) {
-        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramUpdateTitle),
-                null, LocaleController.getString(string), false, LocaleController.getString(R.string.OK), null, null);
+        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateTitle),
+                null, LocaleController.getPawgramString(string), false, LocaleController.getPawgramString(R.string.OK), null, null);
     }
 
     private static PackageInfo installedPackage(Context context) throws PackageManager.NameNotFoundException {

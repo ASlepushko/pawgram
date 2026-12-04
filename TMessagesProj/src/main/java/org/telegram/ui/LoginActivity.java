@@ -2996,16 +2996,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                         preferences.edit().putBoolean("firstlogin", false).commit();
                                         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
 
-                                        builder.setPositiveButton(getString("Continue", R.string.Continue), null);
+                                        builder.setPositiveButton(PawgramRoute.isManaged(getParentActivity())
+                                                ? LocaleController.getPawgramString(R.string.PawgramContinue) : getString(R.string.Continue), null);
                                         int resId;
                                         if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallAndLog : R.string.AllowReadCallAndLog));
+                                            builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCallAndLog) : getString(R.string.AllowReadCallAndLog));
                                             resId = R.raw.calls_log;
                                         } else if (!allowCancelCall || !allowReadCallLog) {
-                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallLog : R.string.AllowReadCallLog));
+                                            builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCallLog) : getString(R.string.AllowReadCallLog));
                                             resId = R.raw.calls_log;
                                         } else {
-                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCall : R.string.AllowReadCall));
+                                            builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCall) : getString(R.string.AllowReadCall));
                                             resId = R.raw.incoming_calls;
                                         }
                                         builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
@@ -3073,16 +3074,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             preferences.edit().putBoolean("firstlogin", false).commit();
                             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
 
-                            builder.setPositiveButton(getString("Continue", R.string.Continue), null);
+                            builder.setPositiveButton(PawgramRoute.isManaged(getParentActivity())
+                                                ? LocaleController.getPawgramString(R.string.PawgramContinue) : getString(R.string.Continue), null);
                             int resId;
                             if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallAndLog : R.string.AllowReadCallAndLog));
+                                builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCallAndLog) : getString(R.string.AllowReadCallAndLog));
                                 resId = R.raw.calls_log;
                             } else if (!allowCancelCall || !allowReadCallLog) {
-                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallLog : R.string.AllowReadCallLog));
+                                builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCallLog) : getString(R.string.AllowReadCallLog));
                                 resId = R.raw.calls_log;
                             } else {
-                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCall : R.string.AllowReadCall));
+                                builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowReadCall) : getString(R.string.AllowReadCall));
                                 resId = R.raw.incoming_calls;
                             }
                             builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
@@ -3350,8 +3352,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
 
                                         builder.setTopAnimation(R.raw.incoming_calls, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
-                                        builder.setPositiveButton(getString("Continue", R.string.Continue), null);
-                                        builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowFillNumber : R.string.AllowFillNumber));
+                                        builder.setPositiveButton(PawgramRoute.isManaged(getParentActivity())
+                                                ? LocaleController.getPawgramString(R.string.PawgramContinue) : getString(R.string.Continue), null);
+                                        builder.setMessage(PawgramRoute.isManaged(getParentActivity()) ? LocaleController.getPawgramString(R.string.PawgramAllowFillNumber) : getString(R.string.AllowFillNumber));
                                         permissionsShowDialog = showDialog(builder.create(), true, null);
                                         needRequestPermissions = true;
                                     } else {

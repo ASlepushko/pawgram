@@ -58,16 +58,16 @@ public final class PawgramEnrollment {
             showMessage(activity, R.string.PawgramEnrollInvalid);
             return;
         }
-        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramConfirmNumber),
-                displayNumber, LocaleController.getString(needsApproval
+        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramConfirmNumber),
+                displayNumber, LocaleController.getPawgramString(needsApproval
                         ? R.string.PawgramConfirmApprovalNote : R.string.PawgramConfirmLoginNote),
-                false, LocaleController.getString(R.string.PawgramConfirm), () -> {
+                false, LocaleController.getPawgramString(R.string.PawgramConfirm), () -> {
                     if (needsApproval) {
                         showWaiting(activity, phone, confirmed);
                     } else {
                         confirmed.run();
                     }
-                }, LocaleController.getString(R.string.PawgramEditNumber));
+                }, LocaleController.getPawgramString(R.string.PawgramEditNumber));
     }
 
     public static void requestApproval(Activity activity, String phone, Runnable approved) {
@@ -75,10 +75,10 @@ public final class PawgramEnrollment {
             showMessage(activity, R.string.PawgramEnrollInvalid);
             return;
         }
-        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramEnrollTitle), phone,
-                LocaleController.getString(R.string.PawgramConfirmApprovalNote), false,
-                LocaleController.getString(R.string.PawgramEnrollSend), () -> showWaiting(activity, phone, approved),
-                LocaleController.getString(R.string.Cancel));
+        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramEnrollTitle), phone,
+                LocaleController.getPawgramString(R.string.PawgramConfirmApprovalNote), false,
+                LocaleController.getPawgramString(R.string.PawgramEnrollSend), () -> showWaiting(activity, phone, approved),
+                LocaleController.getPawgramString(R.string.Cancel));
     }
 
     private static boolean validPhone(String phone) {
@@ -87,9 +87,9 @@ public final class PawgramEnrollment {
 
     private static void showWaiting(Activity activity, String phone, Runnable approved) {
         PawgramPanel dialog = PawgramPanel.show(activity,
-                LocaleController.getString(R.string.PawgramEnrollWaitingTitle), null,
-                LocaleController.getString(R.string.PawgramEnrollPending), true,
-                null, null, LocaleController.getString(R.string.PawgramLater));
+                LocaleController.getPawgramString(R.string.PawgramEnrollWaitingTitle), null,
+                LocaleController.getPawgramString(R.string.PawgramEnrollPending), true,
+                null, null, LocaleController.getPawgramString(R.string.PawgramLater));
         Context context = activity.getApplicationContext();
         Runnable poll = new Runnable() {
             private boolean submitted;
@@ -140,13 +140,13 @@ public final class PawgramEnrollment {
                         return;
                     case "pending":
                         submitted = true;
-                        dialog.setMessage(LocaleController.getString(R.string.PawgramEnrollPending));
+                        dialog.setMessage(LocaleController.getPawgramString(R.string.PawgramEnrollPending));
                         break;
                     default:
                         if ("not_found".equals(state)) {
                             submitted = false;
                         }
-                        dialog.setMessage(LocaleController.getString(R.string.PawgramEnrollRetry));
+                        dialog.setMessage(LocaleController.getPawgramString(R.string.PawgramEnrollRetry));
                 }
                 main.postDelayed(this, 8000);
             }
@@ -156,9 +156,9 @@ public final class PawgramEnrollment {
     }
 
     private static void showMessage(Activity activity, int message) {
-        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramEnrollTitle), null,
-                LocaleController.getString(message), false,
-                LocaleController.getString(R.string.OK), null, null);
+        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramEnrollTitle), null,
+                LocaleController.getPawgramString(message), false,
+                LocaleController.getPawgramString(R.string.OK), null, null);
     }
 
     private static AtomicFile pendingFile(Context context) {

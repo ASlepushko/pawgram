@@ -2,7 +2,7 @@
     <string name="PawgramRouteTitle">Pawgram relay</string>
     <string name="PawgramEnrollTitle">Pawgram access</string>
     <string name="PawgramEnrollSend">Send request</string>
-    <string name="PawgramEnrollPending">Waiting for Pawsoft approval. You can close this window and return later.</string>
+    <string name="PawgramEnrollPending">Pawgram will connect after your request is approved. You can return later.</string>
     <string name="PawgramEnrollRetry">Checking approval. The service will be tried again in a moment.</string>
     <string name="PawgramEnrollClosed">This request was closed. Contact Pawsoft for access.</string>
     <string name="PawgramEnrollInvalid">Enter a valid phone number.</string>
@@ -30,4 +30,5 @@
     <string name="PawgramEnrollWaitingTitle">Waiting for approval</string>
     <string name="PawgramLater">Later</string>
     <string name="PawgramUpdateDownloadDescription">Pawgram is downloading and verifying the new build.</string>
+    <string name="PawgramContinue">Continue</string>
 </resources>

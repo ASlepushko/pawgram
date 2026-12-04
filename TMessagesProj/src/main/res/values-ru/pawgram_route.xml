@@ -3,7 +3,7 @@
     <string name="PawgramRouteTitle">Реле Pawgram</string>
     <string name="PawgramEnrollTitle">Доступ к Pawgram</string>
     <string name="PawgramEnrollSend">Отправить заявку</string>
-    <string name="PawgramEnrollPending">Ждём одобрения Pawsoft. Можно закрыть окно и вернуться позже.</string>
+    <string name="PawgramEnrollPending">Pawgram подключится после одобрения заявки. Можно вернуться позже.</string>
     <string name="PawgramEnrollRetry">Проверяем статус. Скоро повторим попытку.</string>
     <string name="PawgramEnrollClosed">Заявка закрыта. Для доступа обратитесь в Pawsoft.</string>
     <string name="PawgramEnrollInvalid">Введите корректный номер телефона.</string>
@@ -31,4 +31,5 @@
     <string name="PawgramEnrollWaitingTitle">Ждём одобрения</string>
     <string name="PawgramLater">Позже</string>
     <string name="PawgramUpdateDownloadDescription">Pawgram скачивает новую сборку и проверяет её подпись.</string>
+    <string name="PawgramContinue">Продолжить</string>
 </resources>

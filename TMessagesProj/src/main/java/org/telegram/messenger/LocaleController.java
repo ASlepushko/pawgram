@@ -1485,6 +1485,17 @@ public class LocaleController {
         return value;
     }
 
+    public static String getPawgramString(@StringRes int res, Object... args) {
+        Context context = ApplicationLoader.applicationContext;
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        Locale locale = getInstance().getCurrentLocale();
+        if (locale != null) {
+            config.setLocale(locale);
+        }
+        Context localized = context.createConfigurationContext(config);
+        return args.length == 0 ? localized.getString(res) : localized.getString(res, args);
+    }
+
     public static String getString(@StringRes int res) {
         return getString(null, res);
     }
