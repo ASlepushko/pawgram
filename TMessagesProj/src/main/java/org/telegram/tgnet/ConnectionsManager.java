@@ -675,7 +675,7 @@ public class ConnectionsManager extends BaseController {
         final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
         if (PawgramRoute.isManaged(ApplicationLoader.applicationContext)) {
             int port = PawgramRoute.start(ApplicationLoader.applicationContext);
-            native_setProxySettings(currentAccount, "127.0.0.1", port, "pawgram", PawgramRoute.password(), "");
+            native_setProxySettings(currentAccount, "127.0.0.1", port, "pawgram", PawgramRoute.localPassword(), "");
         } else if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
             if (proxySettings.getType() == ProxySettings.Type.WEB) {
                 int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());

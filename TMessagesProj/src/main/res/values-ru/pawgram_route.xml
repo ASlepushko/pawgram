@@ -1,0 +1,8 @@
+<resources>
+
+    <string name="PawgramRouteTitle">Реле Pawgram</string>
+    <string name="PawgramRouteInstructions">Введите ключ доступа, выданный Pawsoft. Код входа в Telegram здесь не нужен.</string>
+    <string name="PawgramRouteInvalidKey">Введите ключ доступа из 64 символов.</string>
+    <string name="PawgramRouteSaveError">Не удалось сохранить ключ.</string>
+    <string name="PawgramRouteSaved">Ключ доступа сохранён</string>
+</resources>

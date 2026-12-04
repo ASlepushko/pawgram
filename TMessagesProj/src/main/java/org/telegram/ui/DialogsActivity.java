@@ -136,6 +136,7 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
 import org.telegram.messenger.utils.SearchTextWatcher;
+import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLObject;
@@ -13697,7 +13698,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
             proxyMenuSubItem.setOnClickListener(v -> {
                 io.dismiss();
-                presentFragment(new ProxyListActivity());
+                if (PawgramRoute.isManaged(getParentActivity())) {
+                    PawgramRoute.showKeyDialog(getParentActivity());
+                } else {
+                    presentFragment(new ProxyListActivity());
+                }
             });
 
             final SharedPreferences preferences = ApplicationLoader.applicationContext

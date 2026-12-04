@@ -158,11 +158,6 @@ android {
         if (!(pawgramApiId ==~ /[0-9]+/) || !(pawgramApiHash ==~ /([0-9a-fA-F]{32})?/)) {
             throw new GradleException("Invalid Pawgram Telegram API credentials")
         }
-        def pawgramRouteToken = providers.environmentVariable("PAWGRAM_ROUTE_TOKEN").orElse("").get()
-        if (!(pawgramRouteToken ==~ /([0-9a-f]{64})?/)) {
-            throw new GradleException("Invalid Pawgram route token")
-        }
-        buildConfigField "String", "PAWGRAM_ROUTE_TOKEN", '"' + pawgramRouteToken + '"'
         buildConfigField "int", "PAWGRAM_API_ID", pawgramApiId
         buildConfigField "String", "PAWGRAM_API_HASH", '"' + pawgramApiHash + '"'
         minSdk 23

@@ -37,6 +37,7 @@ import org.telegram.messenger.SaveToGallerySettingsHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.voip.Instance;
+import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -555,7 +556,11 @@ public class DataSettingsActivity extends BaseFragment {
                 builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                 showDialog(builder.create());
             } else if (position == proxyRow) {
-                presentFragment(new ProxyListActivity());
+                if (PawgramRoute.isManaged(getParentActivity())) {
+                    PawgramRoute.showKeyDialog(getParentActivity());
+                } else {
+                    presentFragment(new ProxyListActivity());
+                }
             } else if (position == enableStreamRow) {
                 SharedConfig.toggleStreamMedia();
                 TextCheckCell textCheckCell = (TextCheckCell) view;
@@ -725,7 +730,8 @@ public class DataSettingsActivity extends BaseFragment {
                         updateVoipUseLessData = false;
                     } else if (position == proxyRow) {
                         textCell.setIcon(0);
-                        textCell.setText(LocaleController.getString(R.string.ProxySettings), false);
+                        textCell.setText(LocaleController.getString(PawgramRoute.isManaged(getParentActivity())
+                                ? R.string.PawgramRouteTitle : R.string.ProxySettings), false);
                     } else if (position == resetDownloadRow) {
                         textCell.setIcon(0);
                         textCell.setCanDisable(true);

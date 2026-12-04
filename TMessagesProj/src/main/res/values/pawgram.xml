@@ -1,1 +1,7 @@
-<resources><string name="PawgramAppName" translatable="false">Pawgram</string></resources>
+<resources><string name="PawgramAppName" translatable="false">Pawgram</string>
+    <string name="PawgramRouteTitle">Pawgram relay</string>
+    <string name="PawgramRouteInstructions">Enter the access key you received from Pawsoft. It is separate from your Telegram login code.</string>
+    <string name="PawgramRouteInvalidKey">Enter a 64-character access key.</string>
+    <string name="PawgramRouteSaveError">Could not save the key.</string>
+    <string name="PawgramRouteSaved">Access key saved</string>
+</resources>
