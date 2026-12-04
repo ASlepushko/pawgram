@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1010">
+  <meta name="description" content="Pawgram — независимый Android-клиент на базе Telegram API от Pawsoft.">
+  <title>Pawgram · Pawsoft</title>
+  <link rel="stylesheet" href="./pawgram.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="Pawgram, главная"><span class="signal" aria-hidden="true"></span>Pawsoft <span class="slash">/</span> Pawgram</a>
+      <nav aria-label="Разделы"><a href="#route">Подключение</a><a href="#downloads">Сборки</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Pawgram</h1>
+          <p>Независимый клиент на базе Telegram API. Войдите со своим аккаунтом и пользуйтесь знакомыми чатами через реле Pawsoft.</p>
+          <a class="button" href="#downloads">Сборки Pawgram <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="terminal" id="route">
+          <figcaption><span class="signal" aria-hidden="true"></span> Маршрут подключения</figcaption>
+          <ol class="route">
+            <li><span>01</span><strong>Устройство</strong><small>Вход в свой аккаунт</small></li>
+            <li><span>02</span><strong>Реле Pawsoft</strong><small>Передача трафика по TLS</small></li>
+            <li><span>03</span><strong>Telegram</strong><small>Подключение к дата-центрам</small></li>
+          </ol>
+          <div class="terminal-foot">Схема соединения</div>
+        </figure>
+      </section>
+      <section class="downloads" id="downloads" aria-labelledby="download-title">
+        <h2 id="download-title">Сборки</h2>
+        <dl>
+          <div><dt>Android <small>ARM64</small></dt><dd>Release и Debug</dd><dd class="status">Публичные APK пока недоступны</dd></div>
+          <div><dt>Компьютер</dt><dd>Windows, macOS, Linux</dd><dd class="status">Сборок пока нет</dd></div>
+        </dl>
+      </section>
+    </main>
+    <footer><span>Pawsoft</span><span>Независимый клиент Telegram</span></footer>
+  </div>
+</body>
+</html>
