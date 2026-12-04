@@ -1,14 +1,15 @@
 package org.telegram.tgnet;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AtomicFile;
 
 import org.json.JSONObject;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.ui.Components.PawgramPanel;
 import org.telegram.messenger.UserConfig;
 
 import java.io.ByteArrayOutputStream;
@@ -48,29 +49,47 @@ public final class PawgramEnrollment {
             showMessage(activity, R.string.PawgramEnrollAccessActive);
             return;
         }
-        requestApproval(activity, "+" + user.phone, manager::resumeNetworkMaybe);
+        requestApproval(activity, user.phone.startsWith("+") ? user.phone : "+" + user.phone, manager::resumeNetworkMaybe);
     }
 
-    public static void requestApproval(Activity activity, String phone, Runnable approved) {
-        if (!phone.matches("\\+[1-9][0-9]{6,14}")) {
+    public static void confirmLoginPhone(Activity activity, String displayNumber, String phone, Runnable confirmed) {
+        boolean needsApproval = PawgramRoute.needsKey(activity);
+        if (!validPhone(phone)) {
             showMessage(activity, R.string.PawgramEnrollInvalid);
             return;
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.PawgramEnrollTitle)
-                .setMessage(activity.getString(R.string.PawgramEnrollConsent, phone))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.PawgramEnrollSend,
-                        (dialog, button) -> showWaiting(activity, phone, approved))
-                .show();
+        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramConfirmNumber),
+                displayNumber, LocaleController.getString(needsApproval
+                        ? R.string.PawgramConfirmApprovalNote : R.string.PawgramConfirmLoginNote),
+                false, LocaleController.getString(R.string.PawgramConfirm), () -> {
+                    if (needsApproval) {
+                        showWaiting(activity, phone, confirmed);
+                    } else {
+                        confirmed.run();
+                    }
+                }, LocaleController.getString(R.string.PawgramEditNumber));
+    }
+
+    public static void requestApproval(Activity activity, String phone, Runnable approved) {
+        if (!validPhone(phone)) {
+            showMessage(activity, R.string.PawgramEnrollInvalid);
+            return;
+        }
+        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramEnrollTitle), phone,
+                LocaleController.getString(R.string.PawgramConfirmApprovalNote), false,
+                LocaleController.getString(R.string.PawgramEnrollSend), () -> showWaiting(activity, phone, approved),
+                LocaleController.getString(R.string.Cancel));
+    }
+
+    private static boolean validPhone(String phone) {
+        return phone.matches("\\+[1-9][0-9]{6,14}");
     }
 
     private static void showWaiting(Activity activity, String phone, Runnable approved) {
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.PawgramEnrollTitle)
-                .setMessage(R.string.PawgramEnrollPending)
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        PawgramPanel dialog = PawgramPanel.show(activity,
+                LocaleController.getString(R.string.PawgramEnrollWaitingTitle), null,
+                LocaleController.getString(R.string.PawgramEnrollPending), true,
+                null, null, LocaleController.getString(R.string.PawgramLater));
         Context context = activity.getApplicationContext();
         Runnable poll = new Runnable() {
             private boolean submitted;
@@ -121,27 +140,25 @@ public final class PawgramEnrollment {
                         return;
                     case "pending":
                         submitted = true;
-                        dialog.setMessage(activity.getString(R.string.PawgramEnrollPending));
+                        dialog.setMessage(LocaleController.getString(R.string.PawgramEnrollPending));
                         break;
                     default:
                         if ("not_found".equals(state)) {
                             submitted = false;
                         }
-                        dialog.setMessage(activity.getString(R.string.PawgramEnrollRetry));
+                        dialog.setMessage(LocaleController.getString(R.string.PawgramEnrollRetry));
                 }
                 main.postDelayed(this, 8000);
             }
         };
-        dialog.setOnDismissListener(ignored -> main.removeCallbacks(poll));
+        dialog.onDismiss(() -> main.removeCallbacks(poll));
         poll.run();
     }
 
     private static void showMessage(Activity activity, int message) {
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.PawgramEnrollTitle)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        PawgramPanel.show(activity, LocaleController.getString(R.string.PawgramEnrollTitle), null,
+                LocaleController.getString(message), false,
+                LocaleController.getString(R.string.OK), null, null);
     }
 
     private static AtomicFile pendingFile(Context context) {

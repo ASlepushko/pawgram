@@ -1,7 +1,6 @@
 <resources><string name="PawgramAppName" translatable="false">Pawgram</string>
     <string name="PawgramRouteTitle">Pawgram relay</string>
     <string name="PawgramEnrollTitle">Pawgram access</string>
-    <string name="PawgramEnrollConsent">Pawsoft will receive %1$s to approve access to the relay. The Telegram verification code stays in the app.</string>
     <string name="PawgramEnrollSend">Send request</string>
     <string name="PawgramEnrollPending">Waiting for Pawsoft approval. You can close this window and return later.</string>
     <string name="PawgramEnrollRetry">Checking approval. The service will be tried again in a moment.</string>
@@ -9,4 +8,26 @@
     <string name="PawgramEnrollInvalid">Enter a valid phone number.</string>
     <string name="PawgramEnrollUseLogin">Enter and confirm your phone number on the login screen to request access.</string>
     <string name="PawgramEnrollAccessActive">Relay access is active for this device.</string>
+    <string name="PawgramAllowFillNumber">Allow Pawgram to receive calls so it can confirm your phone number automatically.</string>
+    <string name="PawgramAllowReadCall">Allow Pawgram to receive calls so it can enter the code automatically.</string>
+    <string name="PawgramAllowReadCallAndLog">Allow Pawgram to receive calls and read the call log so it can enter the code automatically.</string>
+    <string name="PawgramAllowReadCallLog">Allow Pawgram to read the call log so it can enter the code automatically.</string>
+    <string name="PawgramUpdateTitle">Update Pawgram</string>
+    <string name="PawgramUpdateAvailable">Version %1$s (build %2$d) is available.</string>
+    <string name="PawgramUpdateDownload">Download update</string>
+    <string name="PawgramUpdateDownloading">Downloading Pawgram…</string>
+    <string name="PawgramUpdateLatest">You have the latest version of Pawgram.</string>
+    <string name="PawgramUpdateCheckError">Could not check for updates. Try again later.</string>
+    <string name="PawgramUpdateDownloadError">Could not download or verify the update. Try again later.</string>
+    <string name="PawgramUpdateInstallError">Could not open the Android installer.</string>
+    <string name="PawgramUpdateAllowInstall">Allow Pawgram to install updates in Android settings. Android will ask you to confirm installation.</string>
+    <string name="PawgramUpdateSettings">Open settings</string>
+    <string name="PawgramConfirmNumber">Confirm phone number</string>
+    <string name="PawgramConfirm">Confirm</string>
+    <string name="PawgramEditNumber">Edit</string>
+    <string name="PawgramConfirmApprovalNote">Pawsoft will receive this number to approve relay access. Telegram handles verification separately.</string>
+    <string name="PawgramConfirmLoginNote">Pawgram will request a sign-in code from Telegram.</string>
+    <string name="PawgramEnrollWaitingTitle">Waiting for approval</string>
+    <string name="PawgramLater">Later</string>
+    <string name="PawgramUpdateDownloadDescription">Pawgram is downloading and verifying the new build.</string>
 </resources>

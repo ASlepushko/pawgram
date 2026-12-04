@@ -51,3 +51,9 @@ python3 pawgram/native-route/import_manual_key.py /path/to/route.keys /var/lib/p
 ```
 
 The device keeps using the same credential. Once imported, the legacy registry entry is removed so revoking the approval disables that credential.
+
+## Android updates
+
+Pawgram release builds check `/telegram/update/android.json` on launch. When the feed advertises a newer build, the app verifies the downloaded APK size and SHA-256, its package and version, and whether its signature matches the installed app. Installation goes through the Android installer.
+
+Publish the signed release APK under the versioned download route first. Generate the feed with `pawgram/site/android_update_manifest.py` using SDK `aapt` and `apksigner`, then replace the server's `android.json` atomically. Keep the release signing key consistent across updates. Debug APKs use a separate signing key and remain manual downloads.

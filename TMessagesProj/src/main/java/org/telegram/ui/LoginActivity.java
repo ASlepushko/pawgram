@@ -2920,6 +2920,19 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
             String phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             if (!confirmedNumber) {
+                if (activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity())) {
+                    AndroidUtilities.hideKeyboard(fragmentView);
+                    String digits = PhoneFormat.stripExceptNumbers(phoneNumber);
+                    PawgramEnrollment.confirmLoginPhone(getParentActivity(), phoneNumber, "+" + digits, () -> {
+                        if (getParentActivity() == null) {
+                            return;
+                        }
+                        confirmedNumber = true;
+                        getConnectionsManager().resumeNetworkMaybe();
+                        onNextPressed(code);
+                    });
+                    return;
+                }
                 if (AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y && !isCustomKeyboardVisible() && sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20)) {
                     keyboardHideCallback = () -> postDelayed(()-> onNextPressed(code), 200);
                     AndroidUtilities.hideKeyboard(fragmentView);
@@ -2986,13 +2999,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                         builder.setPositiveButton(getString("Continue", R.string.Continue), null);
                                         int resId;
                                         if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                            builder.setMessage(getString("AllowReadCallAndLog", R.string.AllowReadCallAndLog));
+                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallAndLog : R.string.AllowReadCallAndLog));
                                             resId = R.raw.calls_log;
                                         } else if (!allowCancelCall || !allowReadCallLog) {
-                                            builder.setMessage(getString("AllowReadCallLog", R.string.AllowReadCallLog));
+                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallLog : R.string.AllowReadCallLog));
                                             resId = R.raw.calls_log;
                                         } else {
-                                            builder.setMessage(getString("AllowReadCall", R.string.AllowReadCall));
+                                            builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCall : R.string.AllowReadCall));
                                             resId = R.raw.incoming_calls;
                                         }
                                         builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
@@ -3063,13 +3076,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             builder.setPositiveButton(getString("Continue", R.string.Continue), null);
                             int resId;
                             if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                builder.setMessage(getString("AllowReadCallAndLog", R.string.AllowReadCallAndLog));
+                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallAndLog : R.string.AllowReadCallAndLog));
                                 resId = R.raw.calls_log;
                             } else if (!allowCancelCall || !allowReadCallLog) {
-                                builder.setMessage(getString("AllowReadCallLog", R.string.AllowReadCallLog));
+                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCallLog : R.string.AllowReadCallLog));
                                 resId = R.raw.calls_log;
                             } else {
-                                builder.setMessage(getString("AllowReadCall", R.string.AllowReadCall));
+                                builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowReadCall : R.string.AllowReadCall));
                                 resId = R.raw.incoming_calls;
                             }
                             builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
@@ -3338,7 +3351,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
                                         builder.setTopAnimation(R.raw.incoming_calls, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
                                         builder.setPositiveButton(getString("Continue", R.string.Continue), null);
-                                        builder.setMessage(getString("AllowFillNumber", R.string.AllowFillNumber));
+                                        builder.setMessage(getString(PawgramRoute.isManaged(getParentActivity()) ? R.string.PawgramAllowFillNumber : R.string.AllowFillNumber));
                                         permissionsShowDialog = showDialog(builder.create(), true, null);
                                         needRequestPermissions = true;
                                     } else {

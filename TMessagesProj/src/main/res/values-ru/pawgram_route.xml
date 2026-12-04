@@ -2,7 +2,6 @@
 
     <string name="PawgramRouteTitle">Реле Pawgram</string>
     <string name="PawgramEnrollTitle">Доступ к Pawgram</string>
-    <string name="PawgramEnrollConsent">Номер %1$s будет отправлен Pawsoft для одобрения доступа к реле. Код Telegram остаётся в приложении.</string>
     <string name="PawgramEnrollSend">Отправить заявку</string>
     <string name="PawgramEnrollPending">Ждём одобрения Pawsoft. Можно закрыть окно и вернуться позже.</string>
     <string name="PawgramEnrollRetry">Проверяем статус. Скоро повторим попытку.</string>
@@ -10,4 +9,26 @@
     <string name="PawgramEnrollInvalid">Введите корректный номер телефона.</string>
     <string name="PawgramEnrollUseLogin">Для заявки введите и подтвердите номер телефона на экране входа.</string>
     <string name="PawgramEnrollAccessActive">Доступ к реле для этого устройства активен.</string>
+    <string name="PawgramAllowFillNumber">Разрешите Pawgram принимать звонки, чтобы автоматически подтвердить ваш номер телефона.</string>
+    <string name="PawgramAllowReadCall">Разрешите Pawgram принимать звонки, чтобы автоматически ввести код подтверждения.</string>
+    <string name="PawgramAllowReadCallAndLog">Разрешите Pawgram принимать звонки и читать журнал вызовов, чтобы автоматически ввести код подтверждения.</string>
+    <string name="PawgramAllowReadCallLog">Разрешите Pawgram читать журнал вызовов, чтобы автоматически ввести код подтверждения.</string>
+    <string name="PawgramUpdateTitle">Обновление Pawgram</string>
+    <string name="PawgramUpdateAvailable">Доступна версия %1$s (сборка %2$d).</string>
+    <string name="PawgramUpdateDownload">Скачать обновление</string>
+    <string name="PawgramUpdateDownloading">Загрузка Pawgram…</string>
+    <string name="PawgramUpdateLatest">У вас установлена последняя версия Pawgram.</string>
+    <string name="PawgramUpdateCheckError">Не удалось проверить обновления. Попробуйте позже.</string>
+    <string name="PawgramUpdateDownloadError">Не удалось скачать или проверить обновление. Попробуйте позже.</string>
+    <string name="PawgramUpdateInstallError">Не удалось открыть установщик Android.</string>
+    <string name="PawgramUpdateAllowInstall">Разрешите Pawgram устанавливать обновления в настройках Android. Затем Android попросит подтвердить установку.</string>
+    <string name="PawgramUpdateSettings">Открыть настройки</string>
+    <string name="PawgramConfirmNumber">Подтвердите номер</string>
+    <string name="PawgramConfirm">Подтвердить</string>
+    <string name="PawgramEditNumber">Редактировать</string>
+    <string name="PawgramConfirmApprovalNote">Pawsoft получит этот номер для одобрения доступа к реле. Код для входа проверяет Telegram.</string>
+    <string name="PawgramConfirmLoginNote">Pawgram запросит код входа у Telegram.</string>
+    <string name="PawgramEnrollWaitingTitle">Ждём одобрения</string>
+    <string name="PawgramLater">Позже</string>
+    <string name="PawgramUpdateDownloadDescription">Pawgram скачивает новую сборку и проверяет её подпись.</string>
 </resources>
