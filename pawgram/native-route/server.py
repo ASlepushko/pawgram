@@ -3,6 +3,7 @@ import hashlib
 import re
 import ipaddress
 import os
+import sqlite3
 import ssl
 import struct
 from collections import Counter
@@ -22,8 +23,9 @@ active_by_key = Counter()
 
 
 class RouteKeys:
-    def __init__(self, path):
+    def __init__(self, path, database=None):
         self.path = path
+        self.database = database
         self.snapshot = None
         self.hashes = frozenset()
 
@@ -41,7 +43,21 @@ class RouteKeys:
         except OSError:
             self.snapshot = None
             self.hashes = frozenset()
-        return digest in self.hashes
+        if digest in self.hashes:
+            return True
+        if not self.database:
+            return False
+        try:
+            conn = sqlite3.connect(Path(self.database).as_uri() + "?mode=ro", uri=True, timeout=0.1)
+            try:
+                return conn.execute(
+                    "SELECT 1 FROM requests WHERE digest=? AND state='approved'",
+                    (digest.decode("ascii"),),
+                ).fetchone() is not None
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            return False
 
 
 async def wait_for_revocation(keys, digest):
@@ -146,7 +162,7 @@ async def main():
     registry = Path(os.environ["PAWGRAM_ROUTE_KEYS"])
     with registry.open("rb"):
         pass
-    keys = RouteKeys(registry)
+    keys = RouteKeys(registry, os.environ.get("PAWGRAM_ENROLLMENT_DB"))
     server = await asyncio.start_server(
         lambda reader, writer: forward(reader, writer, keys),
         "10.8.0.3", 19443, ssl=tls, ssl_handshake_timeout=8,

@@ -1,0 +1,17 @@
+[Unit]
+Description=Pawgram device approvals
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=pawgram-enrollment
+Environment=PAWGRAM_ENROLLMENT_DB=/var/lib/pawgram-enrollment/requests.sqlite
+ExecStart=/usr/bin/python3 /usr/local/lib/pawgram/enrollment.py
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -5,4 +5,11 @@
     <string name="PawgramRouteInvalidKey">Введите ключ доступа из 64 символов.</string>
     <string name="PawgramRouteSaveError">Не удалось сохранить ключ.</string>
     <string name="PawgramRouteSaved">Ключ доступа сохранён</string>
+    <string name="PawgramEnrollTitle">Доступ к Pawgram</string>
+    <string name="PawgramEnrollConsent">Номер %1$s будет отправлен Pawsoft для одобрения доступа к реле. Код Telegram остаётся в приложении.</string>
+    <string name="PawgramEnrollSend">Отправить заявку</string>
+    <string name="PawgramEnrollPending">Ждём одобрения Pawsoft. Можно закрыть окно и вернуться позже.</string>
+    <string name="PawgramEnrollRetry">Проверяем статус. Скоро повторим попытку.</string>
+    <string name="PawgramEnrollClosed">Заявка закрыта. Для доступа обратитесь в Pawsoft.</string>
+    <string name="PawgramEnrollInvalid">Введите корректный номер телефона.</string>
 </resources>

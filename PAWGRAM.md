@@ -16,7 +16,7 @@ unset PAWGRAM_TELEGRAM_API_ID PAWGRAM_TELEGRAM_API_HASH PAWGRAM_RELEASE_KEYSTORE
 
 Debug uses the local Android debug key. Standalone release is unsigned without the private Pawgram PKCS12 keystore and passphrase.
 
-The standalone module includes the Firebase Android configuration for this package in the ChatQQ project. Push delivery must be tested separately with a signed-in client. The native Telegram data-center connections use a loopback adapter that forwards SOCKS5 over pinned TLS to the RU VPS on port 19443. The RU VPS forwards TLS over WireGuard to the Kazakhstan listener, which connects only to allowed Telegram IP ranges and ports. Pawgram prompts for an individually issued relay key before sign-in. Replace the key via Settings → Data and Storage → Pawgram relay. The relay key is stored in the app’s private no-backup directory. It is separate from the Telegram sign-in code and the legacy gateway account token. Android push and external web content follow their respective network stacks.
+The standalone module includes the Firebase Android configuration for this package in the ChatQQ project. Push delivery must be tested separately with a signed-in client. The native Telegram data-center connections use a loopback adapter that forwards SOCKS5 over pinned TLS to the RU VPS on port 19443. The RU VPS forwards TLS over WireGuard to the Kazakhstan listener, which connects only to allowed Telegram IP ranges and ports. New installations request approval after the user confirms their phone number. The Android app creates its own relay credential and stores it in the private no-backup directory. The enrollment server receives the phone number and a credential digest. Telegram verification codes and passwords stay in the Telegram login flow. Existing manually issued credentials continue to work. Android push and external web content follow their respective network stacks.
 
 ## Upstream updates
 
@@ -34,3 +34,12 @@ python3 pawgram/native-route/manage_keys.py /path/to/route.keys revoke first-dev
 Set `PAWGRAM_ROUTE_KEYS` to the absolute registry path in the relay service environment. Deploy the new server and restart the service after issuing keys and preparing the new APKs. This removes support for the shared key in older APKs. The relay closes revoked connections within about five seconds and permits up to 12 concurrent connections per key. Keep the legacy web gateway token and Telegram session entirely separate.
 
 The static landing page is in `pawgram/site/telegram/`. Install the directory under `/var/www/pawgram/` and include `pawgram/site/telegram.nginx.conf` in the existing HTTPS virtual host.
+
+
+## Phone approval service
+
+Run `pawgram/native-route/enrollment.py` with the supplied systemd unit. Install it at `/usr/local/lib/pawgram/enrollment.py`. Set `PAWGRAM_ENROLLMENT_DB=/var/lib/pawgram-enrollment/requests.sqlite` in the relay service environment so it can check approved digests alongside the manual registry.
+
+Set up a private nginx Basic Auth credential for `/telegram/admin` at `/etc/nginx/pawgram-approvals.htpasswd`. Include `pawgram/site/pawgram-enrollment.nginx.conf` in the nginx HTTP context and the landing snippet in the existing HTTPS virtual host. The enrollment service only listens on loopback. Keep the systemd database directory private.
+
+On the admin page, approve or decline pending device requests. Approving grants relay use to the requesting device. Telegram independently verifies the number during sign-in. Revoking removes the phone number from the queue and closes the device’s active relay connections within about five seconds.

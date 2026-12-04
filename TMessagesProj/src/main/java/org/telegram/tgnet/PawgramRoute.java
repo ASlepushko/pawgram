@@ -87,7 +87,7 @@ public final class PawgramRoute {
         return routeKey == null;
     }
 
-    private static synchronized boolean saveKey(Context context, String key) {
+    static synchronized boolean saveKey(Context context, String key) {
         AtomicFile file = keyFile(context);
         FileOutputStream output = null;
         try {

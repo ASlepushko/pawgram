@@ -4,4 +4,11 @@
     <string name="PawgramRouteInvalidKey">Enter a 64-character access key.</string>
     <string name="PawgramRouteSaveError">Could not save the key.</string>
     <string name="PawgramRouteSaved">Access key saved</string>
+    <string name="PawgramEnrollTitle">Pawgram access</string>
+    <string name="PawgramEnrollConsent">Pawsoft will receive %1$s to approve access to the relay. The Telegram verification code stays in the app.</string>
+    <string name="PawgramEnrollSend">Send request</string>
+    <string name="PawgramEnrollPending">Waiting for Pawsoft approval. You can close this window and return later.</string>
+    <string name="PawgramEnrollRetry">Checking approval. The service will be tried again in a moment.</string>
+    <string name="PawgramEnrollClosed">This request was closed. Contact Pawsoft for access.</string>
+    <string name="PawgramEnrollInvalid">Enter a valid phone number.</string>
 </resources>

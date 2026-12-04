@@ -147,6 +147,7 @@ import org.telegram.messenger.SRPHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.PawgramEnrollment;
 import org.telegram.tgnet.PawgramRoute;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
@@ -3096,6 +3097,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 return;
             }
             String phone = PhoneFormat.stripExceptNumbers("" + codeField.getText() + phoneField.getText());
+            if (activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity())
+                    && PawgramRoute.needsKey(getParentActivity())) {
+                needHideProgress(false);
+                PawgramEnrollment.requestApproval(getParentActivity(), "+" + phone, () -> {
+                    getConnectionsManager().resumeNetworkMaybe();
+                    onNextPressed(code);
+                });
+                return;
+            }
             if (activityMode == MODE_LOGIN) {
                 if (getParentActivity() instanceof LaunchActivity) {
                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {

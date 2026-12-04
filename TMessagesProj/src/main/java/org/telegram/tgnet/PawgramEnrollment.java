@@ -1,0 +1,196 @@
+package org.telegram.tgnet;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.AtomicFile;
+
+import org.json.JSONObject;
+import org.telegram.messenger.R;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import javax.net.ssl.HttpsURLConnection;
+
+public final class PawgramEnrollment {
+    private static final String API = "https://paw.pawsoft.ru/telegram/api/enroll/";
+    private static final Handler main = new Handler(Looper.getMainLooper());
+    private static final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+
+    public static void requestApproval(Activity activity, String phone, Runnable approved) {
+        if (!phone.matches("\\+[1-9][0-9]{6,14}")) {
+            showMessage(activity, R.string.PawgramEnrollInvalid);
+            return;
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.PawgramEnrollTitle)
+                .setMessage(activity.getString(R.string.PawgramEnrollConsent, phone))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.PawgramEnrollSend,
+                        (dialog, button) -> showWaiting(activity, phone, approved))
+                .show();
+    }
+
+    private static void showWaiting(Activity activity, String phone, Runnable approved) {
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.PawgramEnrollTitle)
+                .setMessage(R.string.PawgramEnrollPending)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        Context context = activity.getApplicationContext();
+        Runnable poll = new Runnable() {
+            private boolean submitted;
+
+            @Override
+            public void run() {
+                if (!dialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                worker.execute(() -> {
+                    String result;
+                    try {
+                        String key = pendingKey(context, phone);
+                        JSONObject payload = new JSONObject().put("digest", hex(
+                                MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.US_ASCII))));
+                        if (!submitted) {
+                            payload.put("phone", phone);
+                        }
+                        result = exchange(submitted ? "status" : "request", payload);
+                        if ("approved".equals(result)) {
+                            if (PawgramRoute.saveKey(context, key)) {
+                                pendingFile(context).delete();
+                            } else {
+                                result = "error";
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        result = "error";
+                    }
+                    String state = result;
+                    main.post(() -> update(state));
+                });
+            }
+
+            private void update(String state) {
+                if (!dialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                switch (state) {
+                    case "approved":
+                        dialog.dismiss();
+                        approved.run();
+                        return;
+                    case "revoked":
+                    case "expired":
+                        dialog.dismiss();
+                        showMessage(activity, R.string.PawgramEnrollClosed);
+                        return;
+                    case "pending":
+                        submitted = true;
+                        dialog.setMessage(activity.getString(R.string.PawgramEnrollPending));
+                        break;
+                    default:
+                        if ("not_found".equals(state)) {
+                            submitted = false;
+                        }
+                        dialog.setMessage(activity.getString(R.string.PawgramEnrollRetry));
+                }
+                main.postDelayed(this, 8000);
+            }
+        };
+        dialog.setOnDismissListener(ignored -> main.removeCallbacks(poll));
+        poll.run();
+    }
+
+    private static void showMessage(Activity activity, int message) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.PawgramEnrollTitle)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static AtomicFile pendingFile(Context context) {
+        return new AtomicFile(new File(context.getNoBackupFilesDir(), "pawgram-pending-enrollment"));
+    }
+
+    private static String pendingKey(Context context, String phone) throws IOException {
+        AtomicFile file = pendingFile(context);
+        try {
+            String[] pending = new String(file.readFully(), StandardCharsets.US_ASCII).split("\n");
+            if (pending.length == 2 && phone.equals(pending[0]) && pending[1].matches("[0-9a-f]{64}")) {
+                return pending[1];
+            }
+        } catch (java.io.FileNotFoundException ignored) {
+        }
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        String key = hex(random);
+        FileOutputStream output = file.startWrite();
+        try {
+            output.write((phone + "\n" + key).getBytes(StandardCharsets.US_ASCII));
+            file.finishWrite(output);
+        } catch (IOException error) {
+            file.failWrite(output);
+            throw error;
+        }
+        return key;
+    }
+
+    private static String exchange(String action, JSONObject payload) throws Exception {
+        byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+        HttpsURLConnection connection = (HttpsURLConnection) new URL(API + action).openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(6000);
+        connection.setReadTimeout(6000);
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setFixedLengthStreamingMode(body.length);
+        connection.setDoOutput(true);
+        try {
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(body);
+            }
+            if (connection.getResponseCode() != 200) {
+                return "error";
+            }
+            try (InputStream input = connection.getInputStream();
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[256];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    if (bytes.size() + count > 512) {
+                        throw new IOException("Invalid approval response");
+                    }
+                    bytes.write(buffer, 0, count);
+                }
+                return new JSONObject(new String(bytes.toByteArray(), StandardCharsets.UTF_8)).getString("state");
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static String hex(byte[] value) {
+        char[] result = new char[value.length * 2];
+        for (int i = 0; i < value.length; i++) {
+            result[i * 2] = HEX[(value[i] & 0xff) >>> 4];
+            result[i * 2 + 1] = HEX[value[i] & 0xf];
+        }
+        return new String(result);
+    }
+}

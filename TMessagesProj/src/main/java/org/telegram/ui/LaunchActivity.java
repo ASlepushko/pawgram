@@ -7231,15 +7231,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     View feedbackView;
-    private boolean pawgramKeyPrompted;
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (!pawgramKeyPrompted && PawgramRoute.isManaged(this) && PawgramRoute.needsKey(this)) {
-            pawgramKeyPrompted = true;
-            PawgramRoute.showKeyDialog(this);
-        }
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);
