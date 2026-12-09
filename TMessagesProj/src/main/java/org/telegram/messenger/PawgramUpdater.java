@@ -7,10 +7,14 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
@@ -31,6 +35,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.LongConsumer;
 
 import javax.net.ssl.HttpsURLConnection;
 
@@ -44,15 +49,28 @@ public final class PawgramUpdater {
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private static long checkAfter;
     private static boolean checking;
-    private static boolean downloading;
-    private static int offeredVersion;
+    public enum State { IDLE, WAITING_FOR_WIFI, DOWNLOADING, READY, FAILED }
+
+    private static State state = State.IDLE;
+    private static int progress;
+    private static Release availableRelease;
+    private static File readyApk;
     private static File pendingInstall;
+    private static ConnectivityManager.NetworkCallback networkCallback;
 
     private record Release(String name, int version, long size, String sha256, String file) {}
 
     public static void check(Activity activity, boolean force, Runnable completed) {
+        if (!force && !checking && state == State.WAITING_FOR_WIFI) {
+            Context context = activity.getApplicationContext();
+            if (isUnmetered(context)) {
+                download(context, availableRelease, false);
+            }
+            completed.run();
+            return;
+        }
         if ((activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
-                || checking || downloading || (!force && SystemClock.elapsedRealtime() < checkAfter)) {
+                || checking || state == State.DOWNLOADING || (!force && SystemClock.elapsedRealtime() < checkAfter)) {
             completed.run();
             return;
         }
@@ -76,17 +94,20 @@ public final class PawgramUpdater {
                 checking = false;
                 checkAfter = SystemClock.elapsedRealtime() + (checked ? CHECK_INTERVAL : RETRY_INTERVAL);
                 completed.run();
-                if (!visible(activity)) {
-                    if (update != null) {
-                        checkAfter = 0;
+                if (update != null) {
+                    if (state != State.READY || !update.equals(availableRelease) || !readyApk.isFile()) {
+                        download(context, update, false);
                     }
-                    return;
-                }
-                if (update != null && (force || update.version() != offeredVersion)) {
-                    offeredVersion = update.version();
-                    showUpdate(activity, update);
-                } else if (force && update == null) {
-                    notify(activity, checked ? R.string.PawgramUpdateLatest : R.string.PawgramUpdateCheckError);
+                } else if (checked) {
+                    stopWaitingForWifi(context);
+                    availableRelease = null;
+                    readyApk = null;
+                    setState(State.IDLE);
+                    if (force) {
+                        showMessage(activity, R.string.PawgramUpdateLatest);
+                    }
+                } else if (force) {
+                    showMessage(activity, R.string.PawgramUpdateCheckError);
                 }
             });
         });
@@ -117,49 +138,118 @@ public final class PawgramUpdater {
         }
     }
 
-    private static void showUpdate(Activity activity, Release release) {
-        PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateTitle), null,
-                LocaleController.getPawgramString(R.string.PawgramUpdateAvailable, release.name(), release.version()),
-                false, LocaleController.getPawgramString(R.string.PawgramUpdateDownload),
-                () -> download(activity, release), LocaleController.getPawgramString(R.string.PawgramLater));
+    public static State getState() {
+        return state;
     }
 
-    private static void download(Activity activity, Release release) {
-        if (downloading) {
+    public static int getProgress() {
+        return progress;
+    }
+
+    public static void onBannerClick(Activity activity) {
+        if (state == State.READY && readyApk.isFile()) {
+            beginInstall(activity, readyApk);
+        } else if (!checking && (state == State.FAILED || state == State.READY || state == State.WAITING_FOR_WIFI)) {
+            download(activity.getApplicationContext(), availableRelease, true);
+        }
+    }
+
+    private static void setState(State next) {
+        state = next;
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading);
+    }
+
+    private static void showMessage(Activity activity, int string) {
+        if (visible(activity)) {
+            Toast.makeText(activity, LocaleController.getPawgramString(string), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static boolean isUnmetered(Context context) {
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        return manager != null && manager.getActiveNetwork() != null && !manager.isActiveNetworkMetered();
+    }
+
+    private static void waitForWifi(Context context) {
+        setState(State.WAITING_FOR_WIFI);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             return;
         }
-        downloading = true;
-        Context context = activity.getApplicationContext();
-        PawgramPanel loading = PawgramPanel.show(activity, LocaleController.getPawgramString(R.string.PawgramUpdateDownloading),
-                null, LocaleController.getPawgramString(R.string.PawgramUpdateDownloadDescription), true,
-                null, null, LocaleController.getPawgramString(R.string.PawgramLater));
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        if (manager == null) {
+            return;
+        }
+        ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
+                if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (state == State.WAITING_FOR_WIFI && !checking && isUnmetered(context)) {
+                            download(context, availableRelease, false);
+                        }
+                    });
+                }
+            }
+        };
+        try {
+            manager.registerDefaultNetworkCallback(callback);
+            networkCallback = callback;
+        } catch (RuntimeException error) {
+            FileLog.e(error);
+        }
+    }
+
+    private static void stopWaitingForWifi(Context context) {
+        if (networkCallback != null) {
+            context.getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkCallback);
+            networkCallback = null;
+        }
+    }
+
+    private static void download(Context context, Release release, boolean allowMetered) {
+        if (state == State.DOWNLOADING) {
+            return;
+        }
+        stopWaitingForWifi(context);
+        availableRelease = release;
+        readyApk = null;
+        progress = 0;
+        setState(State.DOWNLOADING);
         worker.execute(() -> {
             File apk = null;
+            boolean waitingForWifi = false;
             try {
-                apk = downloadAndVerify(context, release);
+                apk = downloadAndVerify(context, release, allowMetered);
+                waitingForWifi = apk == null;
             } catch (Exception error) {
                 FileLog.e(error);
             }
             File verified = apk;
+            boolean waiting = waitingForWifi;
             AndroidUtilities.runOnUIThread(() -> {
-                downloading = false;
-                if (visible(activity) && loading.isShowing()) {
-                    loading.dismiss();
-                    if (verified == null) {
-                        offeredVersion = 0;
-                        notify(activity, R.string.PawgramUpdateDownloadError);
-                    } else {
-                        beginInstall(activity, verified);
-                    }
-                } else {
-                    checkAfter = 0;
-                    offeredVersion = 0;
+                if (waiting) {
+                    waitForWifi(context);
+                    return;
                 }
+                readyApk = verified;
+                if (verified == null) {
+                    checkAfter = SystemClock.elapsedRealtime() + RETRY_INTERVAL;
+                }
+                setState(verified == null ? State.FAILED : State.READY);
             });
         });
     }
 
-    private static File downloadAndVerify(Context context, Release release) throws Exception {
+    private static void reportProgress(int percentage) {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (state == State.DOWNLOADING && progress != percentage) {
+                progress = percentage;
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading);
+            }
+        });
+    }
+
+    private static File downloadAndVerify(Context context, Release release, boolean allowMetered) throws Exception {
         File directory = new File(context.getCacheDir(), "pawgram-updates");
         if (!directory.isDirectory() && !directory.mkdirs()) {
             throw new IOException("Cannot create update cache");
@@ -175,6 +265,9 @@ public final class PawgramUpdater {
                 return target;
             }
         }
+        if (!allowMetered && !isUnmetered(context)) {
+            return null;
+        }
         File temporary = File.createTempFile("download-", ".apk", directory);
         try {
             HttpsURLConnection connection = connect(DOWNLOADS + release.file());
@@ -184,7 +277,18 @@ public final class PawgramUpdater {
                     throw new IOException("Update download unavailable");
                 }
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(temporary)) {
-                    long size = transfer(input, output, release.size(), digest);
+                    long size = transfer(input, output, release.size(), digest, new LongConsumer() {
+                        private int lastPercentage;
+
+                        @Override
+                        public void accept(long downloaded) {
+                            int percentage = (int) (downloaded * 100 / release.size());
+                            if (percentage != lastPercentage) {
+                                lastPercentage = percentage;
+                                reportProgress(percentage);
+                            }
+                        }
+                    });
                     if (size != release.size() || !release.sha256().equals(hex(digest.digest()))) {
                         throw new IOException("Update checksum mismatch");
                     }
@@ -262,6 +366,10 @@ public final class PawgramUpdater {
     }
 
     private static long transfer(InputStream input, OutputStream output, long limit, MessageDigest digest) throws IOException {
+        return transfer(input, output, limit, digest, null);
+    }
+
+    private static long transfer(InputStream input, OutputStream output, long limit, MessageDigest digest, LongConsumer progress) throws IOException {
         byte[] buffer = new byte[64 * 1024];
         long size = 0;
         int count;
@@ -275,6 +383,9 @@ public final class PawgramUpdater {
             }
             if (digest != null) {
                 digest.update(buffer, 0, count);
+            }
+            if (progress != null) {
+                progress.accept(size);
             }
         }
         return size;

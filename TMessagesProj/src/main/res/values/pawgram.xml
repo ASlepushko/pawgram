@@ -31,4 +31,7 @@
     <string name="PawgramLater">Later</string>
     <string name="PawgramUpdateDownloadDescription">Pawgram is downloading and verifying the new build.</string>
     <string name="PawgramContinue">Continue</string>
+    <string name="PawgramUpdateInstall">Update</string>
+    <string name="PawgramUpdateRetry">Retry update</string>
+    <string name="PawgramUpdateDownloadOnMetered">Download update now</string>
 </resources>

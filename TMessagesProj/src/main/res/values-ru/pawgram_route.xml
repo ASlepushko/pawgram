@@ -32,4 +32,7 @@
     <string name="PawgramLater">Позже</string>
     <string name="PawgramUpdateDownloadDescription">Pawgram скачивает новую сборку и проверяет её подпись.</string>
     <string name="PawgramContinue">Продолжить</string>
+    <string name="PawgramUpdateInstall">Обновить</string>
+    <string name="PawgramUpdateRetry">Повторить загрузку</string>
+    <string name="PawgramUpdateDownloadOnMetered">Скачать обновление сейчас</string>
 </resources>

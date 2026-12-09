@@ -19,7 +19,9 @@ import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.PawgramUpdater;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.tgnet.PawgramRoute;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.IUpdateLayout;
 
@@ -42,7 +44,7 @@ public class UpdateLayout extends IUpdateLayout {
     }
 
     public void updateFileProgress(Object[] args) {
-        if (updateTextView == null || args == null) return;
+        if (PawgramRoute.isManaged(activity) || updateTextView == null || args == null) return;
         if (SharedConfig.isAppUpdateAvailable()) {
             String location = (String) args[0];
             String fileName = FileLoader.getAttachFileName(SharedConfig.pendingAppUpdate.document);
@@ -66,6 +68,10 @@ public class UpdateLayout extends IUpdateLayout {
         updateLayout.setBackground(Theme.getSelectorDrawable(0x40ffffff, false));
         sideMenuContainer.addView(updateLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.LEFT | Gravity.BOTTOM));
         updateLayout.setOnClickListener(v -> {
+            if (PawgramRoute.isManaged(activity)) {
+                PawgramUpdater.onBannerClick(activity);
+                return;
+            }
             if (!SharedConfig.isAppUpdateAvailable()) {
                 return;
             }
@@ -124,6 +130,10 @@ public class UpdateLayout extends IUpdateLayout {
         if (sideMenuContainer == null) {
             return;
         }
+        if (PawgramRoute.isManaged(activity)) {
+            updatePawgramViews(currentAccount, animated);
+            return;
+        }
         if (SharedConfig.isAppUpdateAvailable()) {
             createUpdateUI(currentAccount);
 
@@ -148,32 +158,64 @@ public class UpdateLayout extends IUpdateLayout {
                 }
             }
             updateSizeTextView.setText(showSize ? AndroidUtilities.formatFileSize(SharedConfig.pendingAppUpdate.document.size) : null, animated);
-            if (updateLayout.getTag() != null) {
-                return;
-            }
-            updateLayout.setVisibility(View.VISIBLE);
-            updateLayout.setTag(1);
-            if (animated) {
-                updateLayout.animate().translationY(0).setInterpolator(CubicBezierInterpolator.EASE_OUT).setListener(null).setDuration(180).start();
-            } else {
-                updateLayout.setTranslationY(0);
-            }
+            setBannerVisible(true, animated);
         } else {
-            if (updateLayout == null || updateLayout.getTag() == null) {
-                return;
-            }
-            updateLayout.setTag(null);
-            if (animated) {
-                updateLayout.animate().translationY(dp(44)).setInterpolator(CubicBezierInterpolator.EASE_OUT).setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
+            setBannerVisible(false, animated);
+        }
+    }
+
+    private void updatePawgramViews(int currentAccount, boolean animated) {
+        PawgramUpdater.State state = PawgramUpdater.getState();
+        if (state == PawgramUpdater.State.IDLE) {
+            setBannerVisible(false, animated);
+            return;
+        }
+        createUpdateUI(currentAccount);
+        updateSizeTextView.setText(null, false);
+        updateLayout.setClickable(state != PawgramUpdater.State.DOWNLOADING);
+        switch (state) {
+            case DOWNLOADING:
+                int progress = PawgramUpdater.getProgress();
+                updateLayoutIcon.setIcon(MediaActionDrawable.ICON_EMPTY, true, false);
+                updateLayoutIcon.setProgress(progress / 100f, animated);
+                setUpdateText(LocaleController.formatString(R.string.AppUpdateDownloading, progress), animated);
+                break;
+            case READY:
+                updateLayoutIcon.setIcon(MediaActionDrawable.ICON_UPDATE, true, animated);
+                setUpdateText(LocaleController.getPawgramString(R.string.PawgramUpdateInstall), animated);
+                break;
+            case WAITING_FOR_WIFI:
+                updateLayoutIcon.setIcon(MediaActionDrawable.ICON_DOWNLOAD, true, animated);
+                setUpdateText(LocaleController.getPawgramString(R.string.PawgramUpdateDownloadOnMetered), animated);
+                break;
+            case FAILED:
+                updateLayoutIcon.setIcon(MediaActionDrawable.ICON_DOWNLOAD, true, animated);
+                setUpdateText(LocaleController.getPawgramString(R.string.PawgramUpdateRetry), animated);
+                break;
+        }
+        setBannerVisible(true, animated);
+    }
+
+    private void setBannerVisible(boolean visible, boolean animated) {
+        if (updateLayout == null || visible == (updateLayout.getTag() != null)) {
+            return;
+        }
+        updateLayout.animate().cancel();
+        updateLayout.setTag(visible ? 1 : null);
+        int translation = visible ? 0 : dp(44);
+        if (visible) {
+            updateLayout.setVisibility(View.VISIBLE);
+        }
+        if (animated) {
+            updateLayout.animate().translationY(translation).setInterpolator(CubicBezierInterpolator.EASE_OUT)
+                    .withEndAction(() -> {
                         if (updateLayout.getTag() == null) {
                             updateLayout.setVisibility(View.INVISIBLE);
                         }
-                    }
-                }).setDuration(180).start();
-            } else {
-                updateLayout.setTranslationY(dp(44));
+                    }).setDuration(180).start();
+        } else {
+            updateLayout.setTranslationY(translation);
+            if (!visible) {
                 updateLayout.setVisibility(View.INVISIBLE);
             }
         }
