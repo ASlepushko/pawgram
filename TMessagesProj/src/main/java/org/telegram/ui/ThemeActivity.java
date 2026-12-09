@@ -57,6 +57,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
@@ -167,6 +168,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int nextMediaTapRow;
     private int sendByEnterRow;
     private int enableNewsTabRow;
+    private int chatBlurRow;
     private int saveToGalleryOption1Row;
     private int saveToGalleryOption2Row;
     private int saveToGallerySectionRow;
@@ -214,7 +216,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int themeListRow2;
     private int themeAccentListRow;
     private int themeInfoRow;
-    private int chatBlurRow;
     @Keep
     private int pauseOnRecordRow;
     @Keep
@@ -675,7 +676,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         chatListHeaderRow = -1;
         chatListRow = -1;
         chatListInfoRow = -1;
-        chatBlurRow = -1;
         pauseOnRecordRow = -1;
         pauseOnMediaRow = -1;
         stickersRow = -1;
@@ -701,6 +701,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         nextMediaTapRow = -1;
         sendByEnterRow = -1;
         enableNewsTabRow = -1;
+        chatBlurRow = -1;
         saveToGalleryOption1Row = -1;
         saveToGalleryOption2Row = -1;
         saveToGallerySectionRow = -1;
@@ -817,6 +818,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             }
             sendByEnterRow = rowCount++;
             enableNewsTabRow = rowCount++;
+            if (SharedConfig.canBlurChat()) {
+                chatBlurRow = rowCount++;
+            }
             distanceRow = rowCount++;
             otherSectionRow = rowCount++;
         } else {
@@ -1495,7 +1499,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     ((TextCheckCell) view).setChecked(enabled);
                 }
             } else if (position == chatBlurRow) {
-                SharedConfig.toggleChatBlur();
+                LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR);
                 if (view instanceof TextCheckCell) {
                     ((TextCheckCell) view).setChecked(SharedConfig.chatBlurEnabled());
                 }
@@ -2742,7 +2746,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     } else if (position == enableNewsTabRow) {
                         textCheckCell.setTextAndCheck(getString(R.string.PawgramEnableNewsTab), MainTabsActivity.isNewsTabEnabled(), true);
                     } else if (position == chatBlurRow) {
-                        textCheckCell.setTextAndCheck(getString("BlurInChat", R.string.BlurInChat), SharedConfig.chatBlurEnabled(), true);
+                        textCheckCell.setTextAndCheck(getString(R.string.LiteOptionsBlur2), SharedConfig.chatBlurEnabled(), true);
                     }
                     break;
                 }
