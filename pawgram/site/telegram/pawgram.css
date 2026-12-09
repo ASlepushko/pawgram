@@ -174,15 +174,31 @@ h1 { font-size: clamp(4rem, 9.5vw, 9rem); }
   border-radius: 1rem;
   background: #1b1229ee;
 }
-.download-platform { padding-block: .9rem; border-bottom: 1px solid var(--line); }
-.platform-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; }
-.platform-heading h3 { margin: 0; font-size: 1rem; }
-.platform-heading span, .download-meta { color: var(--accent); font: .75rem/1.5 var(--mono); }
-.download-platform .button { display: flex; justify-content: space-between; margin-top: .65rem; }
-.download-platform p { margin-top: .42rem; color: var(--muted); font-size: .86rem; }
-.text-download { display: inline-flex; gap: .6rem; margin-top: .5rem; color: var(--accent); font: .82rem/1.5 var(--mono); }
-.text-download:hover, .download-meta a:hover { color: var(--text); }
-.download-meta { display: flex; gap: .8rem 1.2rem; flex-wrap: wrap; padding-top: .85rem; }
+.downloads h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+.download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .9rem; }
+.platform-link {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem;
+  min-height: 3.5rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: #2a1c3c;
+  text-decoration: none;
+}
+a.platform-link:hover, a.platform-link:focus-visible { background: #38244f; border-color: var(--accent); }
+.platform-link svg { width: 1.3rem; height: 1.3rem; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.platform-link strong, .platform-link small { display: block; }
+.platform-link strong { font-size: .92rem; color: var(--text); }
+.platform-link small { color: var(--muted); font: .7rem/1.35 var(--mono); overflow-wrap: anywhere; }
+.platform-pending { background: transparent; }
+.download-details { margin-top: .8rem; color: var(--muted); font-size: .82rem; }
+.download-details summary { width: fit-content; color: var(--accent); cursor: pointer; }
+.download-details p, .download-details ol { margin: .55rem 0 0; }
+.download-details ol { padding-left: 1.3rem; }
+.download-details a { color: var(--accent); text-decoration: underline; }
+.download-meta { display: flex; gap: .4rem .8rem; flex-wrap: wrap; margin-top: .5rem; }
 @media (min-width: 960px) and (min-height: 600px) {
   .shell { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; }
   main { display: grid; grid-template-rows: minmax(min-content, 1fr) auto; }
@@ -211,7 +227,6 @@ h1 { font-size: clamp(4rem, 9.5vw, 9rem); }
   .hero-art { height: 110px; }
   .hero-icon { width: 96px; }
   .downloads { padding-block: .85rem; margin-block: .65rem; }
-  .download-platform { padding-block: .6rem; }
   .connection { display: flex; align-items: center; gap: 1.6rem; padding-block: .62rem; }
   .connection h2 { flex: 0 0 9rem; font-size: 1.05rem; line-height: 1.23; }
   .terminal { margin: 0; border: 0; }
