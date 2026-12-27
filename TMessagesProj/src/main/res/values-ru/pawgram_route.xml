@@ -34,5 +34,6 @@
     <string name="PawgramContinue">Продолжить</string>
     <string name="PawgramUpdateInstall">Обновить</string>
     <string name="PawgramUpdateRetry">Повторить загрузку</string>
-    <string name="PawgramUpdateDownloadOnMetered">Скачать обновление сейчас</string>
+    <string name="PawgramUpdateDownloadOnMetered">Ждём Wi-Fi · Скачать сейчас</string>
+    <string name="PawgramVideoUnavailable">Видео недоступно через Pawgram. Прямое подключение не использовалось.</string>
 </resources>

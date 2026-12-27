@@ -367,6 +367,7 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
+        if (org.telegram.ui.Components.PawgramVideo.open(context, uri.toString(), 0)) return;
         FeedReports.pendingLink.opened(uri.toString()); // a chat's open_link, sent at the open
         if (!keepWebAuthTokens) {
             uri = withoutWebAuthTokens(uri);

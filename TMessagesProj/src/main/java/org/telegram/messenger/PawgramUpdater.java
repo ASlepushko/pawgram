@@ -40,8 +40,8 @@ import java.util.function.LongConsumer;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class PawgramUpdater {
-    private static final String DOWNLOADS = "https://paw.pawsoft.ru/telegram/downloads/";
-    private static final String MANIFEST = "https://paw.pawsoft.ru/telegram/update/android.json";
+    private static final String DOWNLOADS = "https://pawgram.art/downloads/";
+    private static final String MANIFEST = "https://pawgram.art/update/android.json";
     private static final long CHECK_INTERVAL = 6 * 60 * 60 * 1000L;
     private static final long RETRY_INTERVAL = 10 * 60 * 1000L;
     private static final long APK_LIMIT = 240 * 1024 * 1024L;
@@ -63,7 +63,7 @@ public final class PawgramUpdater {
     public static void check(Activity activity, boolean force, Runnable completed) {
         if (!force && !checking && state == State.WAITING_FOR_WIFI) {
             Context context = activity.getApplicationContext();
-            if (isUnmetered(context)) {
+            if (getWifi(context) != null) {
                 download(context, availableRelease, false);
             }
             completed.run();
@@ -114,7 +114,7 @@ public final class PawgramUpdater {
     }
 
     private static Release readRelease() throws Exception {
-        HttpsURLConnection connection = connect(MANIFEST);
+        HttpsURLConnection connection = connect(MANIFEST, null);
         try {
             if (connection.getResponseCode() != 200) {
                 throw new IOException("Update manifest unavailable");
@@ -165,9 +165,14 @@ public final class PawgramUpdater {
         }
     }
 
-    private static boolean isUnmetered(Context context) {
+    private static Network getWifi(Context context) {
         ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
-        return manager != null && manager.getActiveNetwork() != null && !manager.isActiveNetworkMetered();
+        if (manager == null) return null;
+        Network network = manager.getActiveNetwork();
+        NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+        return caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ? network : null;
     }
 
     private static void waitForWifi(Context context) {
@@ -184,7 +189,7 @@ public final class PawgramUpdater {
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                 if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
                     AndroidUtilities.runOnUIThread(() -> {
-                        if (state == State.WAITING_FOR_WIFI && !checking && isUnmetered(context)) {
+                        if (state == State.WAITING_FOR_WIFI && !checking && getWifi(context) != null) {
                             download(context, availableRelease, false);
                         }
                     });
@@ -221,6 +226,9 @@ public final class PawgramUpdater {
             try {
                 apk = downloadAndVerify(context, release, allowMetered);
                 waitingForWifi = apk == null;
+            } catch (IOException error) {
+                waitingForWifi = !allowMetered && getWifi(context) == null;
+                if (!waitingForWifi) FileLog.e(error);
             } catch (Exception error) {
                 FileLog.e(error);
             }
@@ -265,12 +273,13 @@ public final class PawgramUpdater {
                 return target;
             }
         }
-        if (!allowMetered && !isUnmetered(context)) {
+        Network wifi = allowMetered ? null : getWifi(context);
+        if (!allowMetered && wifi == null) {
             return null;
         }
         File temporary = File.createTempFile("download-", ".apk", directory);
         try {
-            HttpsURLConnection connection = connect(DOWNLOADS + release.file());
+            HttpsURLConnection connection = connect(DOWNLOADS + release.file(), wifi);
             try {
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 if (connection.getResponseCode() != 200) {
@@ -357,8 +366,9 @@ public final class PawgramUpdater {
         return true;
     }
 
-    private static HttpsURLConnection connect(String address) throws IOException {
-        HttpsURLConnection connection = (HttpsURLConnection) new URL(address).openConnection();
+    private static HttpsURLConnection connect(String address, Network network) throws IOException {
+        URL url = new URL(address);
+        HttpsURLConnection connection = (HttpsURLConnection) (network == null ? url.openConnection() : network.openConnection(url));
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(8000);
         connection.setReadTimeout(15000);

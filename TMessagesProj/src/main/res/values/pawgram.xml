@@ -33,5 +33,6 @@
     <string name="PawgramContinue">Continue</string>
     <string name="PawgramUpdateInstall">Update</string>
     <string name="PawgramUpdateRetry">Retry update</string>
-    <string name="PawgramUpdateDownloadOnMetered">Download update now</string>
+    <string name="PawgramUpdateDownloadOnMetered">Waiting for Wi-Fi · Download now</string>
+    <string name="PawgramVideoUnavailable">Video unavailable through Pawgram. No direct connection was made.</string>
 </resources>

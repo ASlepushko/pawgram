@@ -380,6 +380,8 @@ public class EmbedBottomSheet extends BottomSheet {
         if (instance != null) {
             instance.destroy();
         }
+        if (PawgramVideo.open(fragment.getParentActivity(), originalUrl, seekTime)
+                || PawgramVideo.open(fragment.getParentActivity(), url, seekTime)) return;
         String youtubeId = message != null && message.messageOwner.media != null && message.messageOwner.media.webpage != null ? WebPlayerView.getYouTubeVideoId(url) : null;
         if (youtubeId != null) {
             PhotoViewer.getInstance().setParentActivity(fragment);
