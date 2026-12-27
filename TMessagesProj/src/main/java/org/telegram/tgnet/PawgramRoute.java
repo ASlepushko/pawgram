@@ -32,7 +32,7 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManagerFactory;
 
 public final class PawgramRoute {
-    private static final String HOST = "104.156.149.194";
+    private static final String HOST = "pawgram.art";
     private static final int PORT = 19443;
     private static final int CONNECTION_LIMIT = 48;
     private static final Semaphore slots = new Semaphore(CONNECTION_LIMIT);
@@ -40,6 +40,7 @@ public final class PawgramRoute {
     private static ServerSocket listener;
     private static final String LOCAL_PASSWORD = newLocalPassword();
     private static volatile String routeKey;
+    private static String boundPhone;
     private static boolean keyLoaded;
     private static final byte[] USER = "pawgram".getBytes(StandardCharsets.US_ASCII);
 
@@ -67,6 +68,11 @@ public final class PawgramRoute {
         }
         try {
             String saved = new String(keyFile(context).readFully(), StandardCharsets.US_ASCII);
+            int line = saved.indexOf('\n');
+            if (line > 0) {
+                boundPhone = saved.substring(0, line);
+                saved = saved.substring(line + 1);
+            }
             if (saved.matches("[0-9a-f]{64}")) {
                 routeKey = saved;
             }
@@ -80,12 +86,22 @@ public final class PawgramRoute {
         return routeKey == null;
     }
 
-    static synchronized boolean saveKey(Context context, String key) {
+    static synchronized String keyForNumber(Context context, String phone) {
+        loadKey(context);
+        return phone.equals(boundPhone) ? routeKey : null;
+    }
+
+    public static boolean matchesLogin(Context context, String phone) {
+        return keyForNumber(context, phone) != null;
+    }
+
+    static synchronized boolean saveKey(Context context, String key, String phone) {
         AtomicFile file = keyFile(context);
         FileOutputStream output = null;
         try {
             output = file.startWrite();
-            output.write(key.getBytes(StandardCharsets.US_ASCII));
+            output.write((phone + "\n" + key).getBytes(StandardCharsets.US_ASCII));
+            boundPhone = phone;
             file.finishWrite(output);
             routeKey = key;
             keyLoaded = true;

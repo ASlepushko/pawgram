@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class PawgramEnrollment {
-    private static final String API = "https://paw.pawsoft.ru/telegram/api/enroll/";
+    private static final String API = "https://pawgram.art/telegram/api/enroll/";
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private static final char[] HEX = "0123456789abcdef".toCharArray();
@@ -53,7 +53,7 @@ public final class PawgramEnrollment {
     }
 
     public static void confirmLoginPhone(Activity activity, String displayNumber, String phone, Runnable confirmed) {
-        boolean needsApproval = PawgramRoute.needsKey(activity);
+        boolean needsApproval = !PawgramRoute.matchesLogin(activity, phone);
         if (!validPhone(phone)) {
             showMessage(activity, R.string.PawgramEnrollInvalid);
             return;
@@ -62,11 +62,7 @@ public final class PawgramEnrollment {
                 displayNumber, LocaleController.getPawgramString(needsApproval
                         ? R.string.PawgramConfirmApprovalNote : R.string.PawgramConfirmLoginNote),
                 false, LocaleController.getPawgramString(R.string.PawgramConfirm), () -> {
-                    if (needsApproval) {
-                        showWaiting(activity, phone, confirmed);
-                    } else {
-                        confirmed.run();
-                    }
+                    showWaiting(activity, phone, confirmed);
                 }, LocaleController.getPawgramString(R.string.PawgramEditNumber));
     }
 
@@ -102,7 +98,8 @@ public final class PawgramEnrollment {
                 worker.execute(() -> {
                     String result;
                     try {
-                        String key = pendingKey(context, phone);
+                        String key = PawgramRoute.keyForNumber(context, phone);
+                        if (key == null) key = pendingKey(context, phone);
                         JSONObject payload = new JSONObject().put("digest", hex(
                                 MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.US_ASCII))));
                         if (!submitted) {
@@ -110,7 +107,7 @@ public final class PawgramEnrollment {
                         }
                         result = exchange(submitted ? "status" : "request", payload);
                         if ("approved".equals(result)) {
-                            if (PawgramRoute.saveKey(context, key)) {
+                            if (PawgramRoute.saveKey(context, key, phone)) {
                                 pendingFile(context).delete();
                             } else {
                                 result = "error";

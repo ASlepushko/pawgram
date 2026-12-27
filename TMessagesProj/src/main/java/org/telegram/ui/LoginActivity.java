@@ -1690,8 +1690,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private boolean pendingSwitchingAccount;
+    private String pawgramLoginPhone;
 
     private void onAuthSuccess(TLRPC.TL_auth_authorization res, boolean afterSignup) {
+        if (activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity())
+                && (res.user.phone == null || !PawgramRoute.matchesLogin(getParentActivity(),
+                    "+" + PhoneFormat.stripExceptNumbers(res.user.phone)))) {
+            needHideProgress(false);
+            needShowAlert("Pawgram", "Номер аккаунта не совпадает с разрешённым. Начните вход заново.");
+            return;
+        }
         MessagesController.getInstance(currentAccount).cleanup();
         ConnectionsManager.getInstance(currentAccount).setUserId(res.user.id);
         UserConfig.getInstance(currentAccount).clearConfig();
@@ -2921,14 +2929,18 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 return;
             }
             String phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
-            if (!confirmedNumber) {
-                if (activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity())) {
+            boolean managedLogin = activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity());
+            String digits = PhoneFormat.stripExceptNumbers(phoneNumber);
+            if (!confirmedNumber || (managedLogin && (!digits.equals(pawgramLoginPhone)
+                    || !PawgramRoute.matchesLogin(getParentActivity(), "+" + digits)))) {
+                if (managedLogin) {
+                    confirmedNumber = false;
                     AndroidUtilities.hideKeyboard(fragmentView);
-                    String digits = PhoneFormat.stripExceptNumbers(phoneNumber);
                     PawgramEnrollment.confirmLoginPhone(getParentActivity(), phoneNumber, "+" + digits, () -> {
                         if (getParentActivity() == null) {
                             return;
                         }
+                        pawgramLoginPhone = digits;
                         confirmedNumber = true;
                         getConnectionsManager().resumeNetworkMaybe();
                         onNextPressed(code);
@@ -3115,12 +3127,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
             String phone = PhoneFormat.stripExceptNumbers("" + codeField.getText() + phoneField.getText());
             if (activityMode == MODE_LOGIN && PawgramRoute.isManaged(getParentActivity())
-                    && PawgramRoute.needsKey(getParentActivity())) {
+                    && (!phone.equals(pawgramLoginPhone) || !PawgramRoute.matchesLogin(getParentActivity(), "+" + phone))) {
                 needHideProgress(false);
-                PawgramEnrollment.requestApproval(getParentActivity(), "+" + phone, () -> {
-                    getConnectionsManager().resumeNetworkMaybe();
-                    onNextPressed(code);
-                });
+                confirmedNumber = false;
+                pawgramLoginPhone = null;
+                nextPressed = false;
+                needShowAlert("Pawgram", "Номер изменился. Подтвердите его заново для доступа к Pawgram.");
                 return;
             }
             if (activityMode == MODE_LOGIN) {

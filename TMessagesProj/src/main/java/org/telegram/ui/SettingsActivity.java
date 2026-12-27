@@ -834,6 +834,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
             items.add(UItem.asShadow(null));
 
+        if (PawgramAdmin.isOwner(currentAccount)) {
+            items.add(SettingCell.Factory.of(74249, IconBackgroundColors.PURPLE.top,
+                    IconBackgroundColors.PURPLE.bottom, R.drawable.msg_admins, "Доступ к Pawgram"));
+            items.add(UItem.asShadow(null));
+        }
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
         items.add(SettingCell.Factory.of(17, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_ask, getString(R.string.AskAQuestion)));
         items.add(SettingCell.Factory.of(18, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_faq, getString(R.string.TelegramFAQ)));
@@ -907,6 +912,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case 74249:
+                PawgramAdmin.open(getParentActivity(), currentAccount);
+                break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
                 break;

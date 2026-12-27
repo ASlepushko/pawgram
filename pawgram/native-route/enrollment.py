@@ -29,6 +29,12 @@ def initialize(path):
             digest TEXT PRIMARY KEY, phone TEXT NOT NULL, created INTEGER NOT NULL,
             state TEXT NOT NULL CHECK(state IN ('pending', 'approved', 'revoked'))
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS allowed_phones (
+            phone TEXT PRIMARY KEY, created INTEGER NOT NULL
+        )""")
+        owner = os.environ.get("PAWGRAM_ADMIN_PHONE")
+        if owner and PHONE.fullmatch(owner):
+            db.execute("INSERT OR IGNORE INTO allowed_phones VALUES (?,?)", (owner, int(time.time())))
         if not any(row["name"] == "label" for row in db.execute("PRAGMA table_info(requests)")):
             db.execute("ALTER TABLE requests ADD COLUMN label TEXT NOT NULL DEFAULT ''")
 
@@ -92,6 +98,8 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
         try:
             if self.path == PREFIX + "/admin":
                 return self.admin_action()
+            if self.path == PREFIX + "/api/phones":
+                return self.phone_admin()
             if self.path not in (PREFIX + "/api/enroll/request", PREFIX + "/api/enroll/status"):
                 return self.json(404, "not_found")
             payload = json.loads(self.read_body("application/json"))
@@ -102,6 +110,38 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
             return self.json(400, "invalid")
         except sqlite3.Error:
             return self.json(503, "unavailable")
+
+    def phone_admin(self):
+        owner = os.environ.get("PAWGRAM_ADMIN_PHONE")
+        if not owner or not self.headers.get("X-Pawgram-Admin") or self.headers.get("Origin"):
+            return self.json(403, "forbidden")
+        data = json.loads(self.read_body("application/json"))
+        if not isinstance(data, dict):
+            raise ValueError()
+        phone, action = data.get("phone"), data.get("action")
+        now = int(time.time())
+        if action != "list" and not valid(phone, PHONE):
+            raise ValueError()
+        with closing(connect(self.server.database)) as db, db:
+            if action == "allow":
+                db.execute("INSERT OR IGNORE INTO allowed_phones VALUES (?,?)", (phone, now))
+                db.execute("UPDATE requests SET state='approved' WHERE phone=? AND state='pending' AND created>=?",
+                           (phone, now - REQUEST_TTL))
+            elif action in ("remove", "reject"):
+                if phone == owner:
+                    return self.json(403, "forbidden")
+                if action == "remove":
+                    db.execute("DELETE FROM allowed_phones WHERE phone=?", (phone,))
+                db.execute("""UPDATE requests SET state='revoked', phone='', label=''
+                    WHERE phone=? AND (state='pending' OR ?='remove')""", (phone, action))
+            elif action != "list":
+                raise ValueError()
+            rows = db.execute("""SELECT phone, MAX(allowed) AS allowed FROM (
+                SELECT phone, 1 AS allowed FROM allowed_phones
+                UNION ALL SELECT phone, 0 FROM requests WHERE state='pending' AND created>=?
+            ) WHERE phone<>? GROUP BY phone ORDER BY allowed, phone""", (now - REQUEST_TTL, owner))
+            numbers = [dict(phone=r["phone"], allowed=bool(r["allowed"])) for r in rows if PHONE.fullmatch(r["phone"])]
+        self.send_content(200, json.dumps({"numbers": numbers}), "application/json")
 
     def admin_action(self):
         if self.headers.get("Origin") != ORIGIN:
@@ -132,6 +172,14 @@ class EnrollmentHandler(BaseHTTPRequestHandler):
                     raise ValueError("Invalid phone")
                 if row and row["phone"] and row["phone"] != phone:
                     return self.json(409, "conflict")
+                if db.execute("SELECT 1 FROM allowed_phones WHERE phone=?", (phone,)).fetchone():
+                    if row is None:
+                        db.execute("INSERT INTO requests (digest,phone,created,state) VALUES (?,?,?,'approved')",
+                                   (digest, phone, now))
+                        return self.json(200, "approved")
+                    if row["state"] == "pending":
+                        db.execute("UPDATE requests SET state='approved' WHERE digest=?", (digest,))
+                        return self.json(200, "approved")
                 if row is None:
                     db.execute("UPDATE requests SET state='revoked', phone='' WHERE state='pending' AND created<?", (now - REQUEST_TTL,))
                     count = db.execute("SELECT count(*) FROM requests WHERE state='pending'").fetchone()[0]

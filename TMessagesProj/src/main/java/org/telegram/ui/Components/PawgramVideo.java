@@ -77,7 +77,7 @@ public final class PawgramVideo {
         dialog.setOnDismissListener(ignored -> player.stopPlayback());
         dialog.setContentView(root);
         dialog.show();
-        player.setVideoURI(Uri.parse("https://web.pawgram.art/video/" + route),
+        player.setVideoURI(Uri.parse("https://pawgram.art/video/" + route),
                 Collections.singletonMap("android-allow-cross-domain-redirect", "0"));
         return true;
     }

@@ -661,7 +661,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         private final GenericProvider<Void, Bitmap> telegramBackdropProvider = v -> {
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             int size = dp(ICON_HEIGHT_DP);
-            paint.setColor(0xff35234d);
+            paint.setColor(0xff0d1421);
             Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
@@ -671,7 +671,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         private final GenericProvider<Void, Bitmap> pawgramMarkProvider = v -> {
             int size = dp(108);
             Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-            Drawable mark = getParentActivity().getDrawable(R.drawable.pawgram_foreground);
+            Drawable mark = getParentActivity().getDrawable(R.drawable.pawgram_launcher_legacy);
             mark.setBounds(0, 0, size, size);
             mark.draw(new Canvas(bitmap));
             return bitmap;

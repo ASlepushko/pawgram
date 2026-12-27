@@ -161,6 +161,9 @@ android {
         if (!(pawgramApiId ==~ /[0-9]+/) || !(pawgramApiHash ==~ /([0-9a-fA-F]{32})?/)) {
             throw new GradleException("Invalid Pawgram Telegram API credentials")
         }
+        if (providers.environmentVariable("PAWGRAM_RELEASE_KEYSTORE").isPresent() && (pawgramApiId.toInteger() <= 0 || pawgramApiHash.isEmpty())) {
+            throw new GradleException("Signed Pawgram releases require PAWGRAM_TELEGRAM_API_ID and PAWGRAM_TELEGRAM_API_HASH")
+        }
         buildConfigField "int", "PAWGRAM_API_ID", pawgramApiId
         buildConfigField "String", "PAWGRAM_API_HASH", '"' + pawgramApiHash + '"'
         minSdk 23
